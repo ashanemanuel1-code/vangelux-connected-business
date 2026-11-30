@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { lazyPage } from './lib/lazyPage';
 import { AuthProvider } from './auth/AuthProvider';
 import { RequireStaff } from './auth/RequireStaff';
 import { ToastProvider, Spinner } from './components/ui';
@@ -9,24 +10,25 @@ import ProductPage from './showroom/ProductPage';
 import { isNativeApp } from './lib/native';
 
 // Admin code is split out so customers never download it.
-const Login = lazy(() => import('./admin/Login'));
-const ResetPassword = lazy(() => import('./admin/ResetPassword'));
-const AdminLayout = lazy(() => import('./admin/AdminLayout'));
-const Dashboard = lazy(() => import('./admin/Dashboard'));
-const Products = lazy(() => import('./admin/Products'));
-const ProductEditor = lazy(() => import('./admin/ProductEditor'));
-const Collections = lazy(() => import('./admin/Collections'));
-const Quotations = lazy(() => import('./admin/Quotations'));
-const QuotationEditor = lazy(() => import('./admin/QuotationEditor'));
-const Sales = lazy(() => import('./admin/Sales'));
-const Expenses = lazy(() => import('./admin/Expenses'));
-const Inventory = lazy(() => import('./admin/Inventory'));
-const ToOrder = lazy(() => import('./admin/ToOrder'));
-const SizeCharts = lazy(() => import('./admin/SizeCharts'));
-const SiteSettings = lazy(() => import('./admin/SiteSettings'));
-const Countdowns = lazy(() => import('./admin/Countdowns'));
-const Customers = lazy(() => import('./admin/Customers'));
-const Settings = lazy(() => import('./admin/Settings'));
+const Login = lazyPage(() => import('./admin/Login'));
+const ResetPassword = lazyPage(() => import('./admin/ResetPassword'));
+const AdminLayout = lazyPage(() => import('./admin/AdminLayout'));
+const Dashboard = lazyPage(() => import('./admin/Dashboard'));
+const Products = lazyPage(() => import('./admin/Products'));
+const ProductEditor = lazyPage(() => import('./admin/ProductEditor'));
+const Collections = lazyPage(() => import('./admin/Collections'));
+const Quotations = lazyPage(() => import('./admin/Quotations'));
+const QuotationEditor = lazyPage(() => import('./admin/QuotationEditor'));
+const Sales = lazyPage(() => import('./admin/Sales'));
+const Expenses = lazyPage(() => import('./admin/Expenses'));
+const Inventory = lazyPage(() => import('./admin/Inventory'));
+const ToOrder = lazyPage(() => import('./admin/ToOrder'));
+const SizeCharts = lazyPage(() => import('./admin/SizeCharts'));
+const SiteSettings = lazyPage(() => import('./admin/SiteSettings'));
+const Countdowns = lazyPage(() => import('./admin/Countdowns'));
+const Tithe = lazyPage(() => import('./admin/Tithe'));
+const Customers = lazyPage(() => import('./admin/Customers'));
+const Settings = lazyPage(() => import('./admin/Settings'));
 
 /** Admin pages use the "VANGELUX Admin" install manifest (opens straight into /#/admin). */
 function ManifestSwitcher() {
@@ -75,6 +77,7 @@ export default function App() {
                 <Route path="size-charts" element={<SizeCharts />} />
                 <Route path="website" element={<SiteSettings />} />
                 <Route path="countdowns" element={<Countdowns />} />
+                <Route path="tithe" element={<Tithe />} />
                 <Route path="customers" element={<Customers />} />
                 <Route path="settings" element={<Settings />} />
               </Route>

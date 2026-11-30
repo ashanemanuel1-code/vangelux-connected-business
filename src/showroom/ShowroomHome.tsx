@@ -6,7 +6,8 @@ import { mediaUrl } from '../lib/storage';
 import { asset, whatsappLink, useSite } from '../lib/brand';
 import { label } from '../lib/format';
 import { Words, TypeLine, useParallax, delay, verseOfTheDay } from './motion';
-import { LaunchSection } from './Launches';
+import { HeroLaunches } from './Launches';
+import { ChristmasGreeting, ChristmasLights, isChristmasSeason } from './Christmas';
 
 export default function ShowroomHome() {
   const { catalog, loading, error } = useCatalog();
@@ -18,6 +19,7 @@ export default function ShowroomHome() {
   const shown = products.filter((p) => (!col || p.collection_id === col) && (!cat || p.category === cat));
   const heroImg = useParallax<HTMLDivElement>(0.12);
   const [verse, verseRef] = verseOfTheDay();
+  const xmas = isChristmasSeason();
   const titleWords = site.heroTitle.split(/\s+/).filter(Boolean).length;
 
   return (
@@ -26,11 +28,14 @@ export default function ShowroomHome() {
       <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-20">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
           <div className="stage-light-a absolute -inset-[20%]" style={{ background: 'radial-gradient(ellipse at 70% 40%, rgba(201,162,74,0.20), transparent 50%)' }} />
+          {xmas && <div className="absolute -inset-[20%]" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(180,30,40,0.10), transparent 55%)' }} />}
           <div className="stage-light-b absolute -inset-[20%]" style={{ background: 'radial-gradient(ellipse at 15% 85%, rgba(201,162,74,0.10), transparent 45%)' }} />
         </div>
+        {xmas && <ChristmasLights />}
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-5 py-12 lg:grid-cols-2">
           <div className="text-center lg:text-left">
             <img src={asset('brand/emblem-gold.png')} alt="" className="intro-glow mx-auto mb-8 h-16 lg:mx-0" />
+            {xmas && <ChristmasGreeting />}
             <p className="intro-rise font-display text-xs tracking-[0.45em] text-gold" style={delay(300)}>{site.heroEyebrow}</p>
             <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.1] tracking-wide [perspective:600px] sm:text-5xl lg:text-6xl" aria-label={`${site.heroTitle} ${site.heroTitleGold}`}>
               <Words text={site.heroTitle} />{site.heroTitleGold && <><br /><Words text={site.heroTitleGold} start={titleWords} className="gold-shimmer" /></>}
@@ -42,6 +47,7 @@ export default function ShowroomHome() {
               <a href={whatsappLink('Hi VANGELUX! I would like to know more.')} target="_blank" rel="noreferrer"
                 className="btn-sweep flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-3.5 font-display text-xs tracking-[0.25em] transition hover:border-gold hover:text-gold"><MessageCircle className="h-4 w-4" /> ENQUIRE</a>
             </div>
+            <HeroLaunches launches={catalog?.launches ?? []} />
           </div>
           <div ref={heroImg} className="intro-rise relative will-change-transform" style={delay(700)}>
             <div className="absolute -inset-4 rounded-full bg-gold/10 blur-3xl" />
@@ -50,9 +56,6 @@ export default function ShowroomHome() {
         </div>
         <ChevronDown className="absolute bottom-6 left-1/2 h-6 w-6 -translate-x-1/2 animate-bounce text-gold/60" />
       </section>
-
-      {/* COUNTDOWNS (Admin → Countdowns) */}
-      <LaunchSection launches={catalog?.launches ?? []} />
 
       {/* STORY */}
       <section id="story" className="bg-ivory text-ink">

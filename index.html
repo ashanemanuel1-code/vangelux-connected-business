@@ -44,12 +44,13 @@
           document.getElementById('vgx-retry').onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} heal('manual', true); };
         }
         function heal(reason, force) {
-          if (!navigator.onLine) { showHelp('No internet connection. Connect and tap Try again.'); return; }
+          if (!navigator.onLine) { showHelp('No internet connection. Connect and tap Try again.'); return false; }
           var last = 0; try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
-          if (!force && Date.now() - last < 60000) { showHelp('The app could not load. Check your connection and tap Try again.'); return; }
+          if (!force && Date.now() - last < 60000) { showHelp('The app could not load. Check your connection and tap Try again.'); return false; }
           try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
           console.warn('[VANGELUX] self-repair:', reason);
           clearSavedCopy(heal.failed).then(function () { location.replace(freshUrl()); });
+          return true;
         }
         window.__vgxHeal = heal;
         // a file of this app failed to load (deleted after an update, broken upload…)
@@ -58,7 +59,7 @@
           if ((t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK')) && src.indexOf(location.origin) === 0) { heal.failed = (heal.failed || []).concat(src); heal('file failed to load: ' + src); }
         }, true);
         // a page of the app (code chunk) is missing — usually an old copy after an update
-        window.addEventListener('vite:preloadError', function (e) { e.preventDefault(); heal('missing update file'); });
+        window.addEventListener('vite:preloadError', function () { heal('missing update file'); });
         // the app never started
         setTimeout(function () { if (!window.__vgxBooted) heal('app did not start'); }, WAIT_MS);
       })();

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, Outlet, Link, useLocation } from 'react-router-dom';
 import { isNativeApp } from '../lib/native';
 import {
   LayoutDashboard, Shirt, Layers, FileText, ShoppingBag, Receipt, Boxes, Users, Settings as SettingsIcon,
-  LogOut, Menu, X, ExternalLink, ClipboardList, Ruler, RefreshCw, Sparkles, Globe, Timer,
+  LogOut, Menu, X, ExternalLink, ClipboardList, Ruler, RefreshCw, Sparkles, Globe, Timer, HandHeart,
 } from 'lucide-react';
 import { useFulfilment } from '../lib/fulfilment';
 import { onUpdateReady, updateNow, checkAndRefresh } from '../lib/appUpdate';
@@ -21,6 +21,7 @@ const nav = [
   { to: '/admin/sales', label: 'Sales', icon: ShoppingBag },
   { to: '/admin/to-order', label: 'To order', icon: ClipboardList },
   { to: '/admin/expenses', label: 'Expenses', icon: Receipt },
+  { to: '/admin/tithe', label: 'Tithe', icon: HandHeart },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/website', label: 'Website & contact', icon: Globe },
@@ -36,6 +37,14 @@ export default function AdminLayout() {
   const [updateReady, setUpdateReady] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => onUpdateReady(setUpdateReady), []);
+  // A new version is waiting and you moved to another page → safe moment to switch (nothing half-typed is lost).
+  const where = useLocation().pathname;
+  const pathWhenReady = useRef<string | null>(null);
+  useEffect(() => {
+    if (!updateReady) { pathWhenReady.current = null; return; }
+    if (pathWhenReady.current === null) pathWhenReady.current = where;
+    else if (where !== pathWhenReady.current) void updateNow();
+  }, [where, updateReady]);
   // Your saved email / WhatsApp / text — used by invoices and quotations made here.
   useEffect(() => { supabase.from('site_settings').select('content').eq('id', 'main').maybeSingle().then(({ data }) => applySite(data?.content)); }, []);
   const refresh = async () => { setRefreshing(true); await checkAndRefresh(); };

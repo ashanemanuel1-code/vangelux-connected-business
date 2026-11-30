@@ -5,6 +5,7 @@ import { Eye, Palette, Layers, TrendingUp, Receipt, Wallet, PiggyBank, FileText,
 import { supabase } from '../lib/supabase';
 import { money0, num } from '../lib/format';
 import { useLiveRefresh } from '../lib/useRealtime';
+import { TitheCard } from './TitheCard';
 import { Button, Card, PageHeader, Spinner, useToast, errMsg } from '../components/ui';
 
 interface Dash {
@@ -56,6 +57,8 @@ export default function Dashboard() {
         actions={<>
           <select className="field w-auto" value={months} onChange={(e) => setMonths(Number(e.target.value))}><option value={6}>Last 6 months</option><option value={12}>Last 12 months</option><option value={24}>Last 24 months</option></select>
           <Link to="/admin/products/new"><Button variant="gold"><Plus className="h-4 w-4" /> Product</Button></Link></>} />
+
+      <TitheCard />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {kpis.map((x) => {

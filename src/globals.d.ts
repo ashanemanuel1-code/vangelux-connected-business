@@ -5,5 +5,5 @@ interface Window {
   /** Set by main.tsx once the app has started (checked by the self-repair script in index.html). */
   __vgxBooted?: boolean;
   /** Self-repair from index.html: clears the saved copy of the app and reloads a fresh one. */
-  __vgxHeal?: (reason: string, force?: boolean) => void;
+  __vgxHeal?: (reason: string, force?: boolean) => boolean | void;
 }

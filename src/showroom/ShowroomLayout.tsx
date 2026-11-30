@@ -5,6 +5,7 @@ import { InstagramIcon as Instagram, FacebookIcon as Facebook, TikTokIcon as Tik
 import { CatalogProvider, useCatalog } from './useCatalog';
 import { useScrollReveal, Splash } from './motion';
 import { LaunchBanner } from './Launches';
+import { Snowfall, isChristmasSeason } from './Christmas';
 import { SizeGuideLink } from './SizeGuide';
 import { asset, whatsappLink, useSite } from '../lib/brand';
 
@@ -28,6 +29,7 @@ export default function ShowroomLayout() {
     <CatalogProvider>
       <div className="min-h-screen bg-ink text-ivory">
         <SplashWhenReady />
+        {isChristmasSeason() && <Snowfall />}
         <header className={`fixed inset-x-0 top-0 z-40 transition ${scrolled || loc.pathname !== '/' ? 'bg-ink/95 shadow-lg backdrop-blur' : 'bg-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <LaunchBannerFromCatalog />
           <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">

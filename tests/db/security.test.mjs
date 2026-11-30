@@ -175,6 +175,13 @@ const names = cat5.launches.map((l) => l.title);
 ok(names.includes('VOL. 02 UNASHAMED') && names.includes('Just launched') && !names.includes('Hidden') && !names.includes('Old drop, no after text'), 'showroom gets upcoming + "out now" countdowns only');
 await asUser(OWNER);
 
+console.log('\n== Tithe ==');
+await db.query(`insert into tithe_payments (amount, given_to) values (1500, 'Church')`);
+ok((await db.query(`select count(*)::int n from tithe_payments`)).rows[0].n === 1, 'owner can record a tithe given');
+await asAnon();
+await expectError(`select * from public.tithe_payments`, 'anon cannot see tithe records');
+await asUser(OWNER);
+
 console.log('\n== From stock or to order (pre-orders) ==');
 await db.query(`insert into inventory_movements (product_id,size,color,movement_type,quantity) values ($1,'S','Black','addition',2)`, [p1]);
 const stockS = async () => Number((await db.query(`select quantity from stock_levels where product_id=$1 and size='S'`, [p1])).rows[0]?.quantity ?? 0);
