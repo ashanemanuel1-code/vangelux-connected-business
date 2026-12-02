@@ -43,3 +43,87 @@ export function ChristmasGreeting() {
     </div>
   );
 }
+
+/**
+ * Minimal gold line-art Christmas tree: the outline draws itself, then the star lights up,
+ * the ornaments appear one by one and keep softly twinkling.
+ */
+export function ChristmasTree({ className = '' }: { className?: string }) {
+  const ornaments: [number, number, string][] = [
+    [52, 58, '#e7c873'], [70, 66, '#c0392b'], [44, 92, '#f4f1ea'], [66, 98, '#e7c873'], [84, 88, '#c0392b'],
+    [34, 128, '#c0392b'], [54, 132, '#e7c873'], [76, 126, '#f4f1ea'], [94, 134, '#e7c873'],
+  ];
+  return (
+    <svg viewBox="0 0 120 170" className={`xmas-tree ${className}`} aria-hidden>
+      <defs>
+        <radialGradient id="xmas-star-glow"><stop offset="0" stopColor="#f6e3a6" stopOpacity="0.9" /><stop offset="1" stopColor="#f6e3a6" stopOpacity="0" /></radialGradient>
+      </defs>
+      <path className="xmas-fill" d="M60 22 L36 62 L48 62 L24 102 L38 102 L12 146 L108 146 L82 102 L96 102 L72 62 L84 62 Z M54 146 L54 160 L66 160 L66 146 Z" fill="#0b0b0b" fillOpacity="0.88" />
+      {/* outline: three tiers + trunk, drawn as one stroke */}
+      <path className="xmas-draw" pathLength={1}
+        d="M60 22 L36 62 L48 62 L24 102 L38 102 L12 146 L108 146 L82 102 L96 102 L72 62 L84 62 Z M54 146 L54 160 L66 160 L66 146"
+        fill="none" stroke="#c9a24a" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" />
+      {/* garland swags */}
+      <path className="xmas-draw xmas-draw-late" pathLength={1} d="M42 60 Q60 72 78 60 M30 100 Q60 116 90 100 M18 144 Q60 158 102 144"
+        fill="none" stroke="#c9a24a" strokeOpacity="0.45" strokeWidth="0.9" strokeDasharray="0.02 0.02" />
+      {ornaments.map(([x, y, c], i) => (
+        <circle key={i} cx={x} cy={y} r="2.6" fill={c} className="xmas-ornament" style={{ animationDelay: `${2.2 + i * 0.18}s, ${3.8 + (i % 4) * 0.5}s` }} />
+      ))}
+      <g className="xmas-star">
+        <circle cx="60" cy="16" r="14" fill="url(#xmas-star-glow)" />
+        <path d="M60 6 L62.6 13.2 L70 13.4 L64.1 18 L66.2 25.2 L60 21 L53.8 25.2 L55.9 18 L50 13.4 L57.4 13.2 Z" fill="#e7c873" />
+      </g>
+    </svg>
+  );
+}
+
+/** Santa in his sleigh with two reindeer, as a small gold silhouette. */
+function SleighSvg() {
+  const deer = (x: number, nose?: boolean) => (
+    <g transform={`translate(${x} 0)`}>
+      <ellipse cx="14" cy="30" rx="11" ry="5" />
+      <path d="M22 27 L28 18 L31 18 L29 24 Z" />
+      <ellipse cx="30.5" cy="17" rx="3.4" ry="2.3" />
+      <path d="M29 15 L27 9 M27 9 L25 7 M27 9 L29 6.5 M31 14.5 L32 8.5 M32 8.5 L30.5 6 M32 8.5 L34.5 6.5" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" />
+      <path className="xmas-legs" d="M7 33 L2 41 M10 34 L8 43 M19 33 L25 40 M22 33 L28 38" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M3 29 L0 27" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+      {nose && <circle cx="34" cy="17.4" r="1.4" fill="#e0453a" />}
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 200 52" overflow="visible" className="h-full w-full text-gold" fill="currentColor">
+      {/* reins */}
+      <path d="M54 22 Q90 32 116 27 M136 27 Q148 30 162 27" fill="none" stroke="currentColor" strokeWidth="0.7" opacity="0.7" />
+      {deer(116)}{deer(162, true)}
+      <g transform="translate(-130 0)">
+      {/* sleigh */}
+      <path d="M134 22 L170 22 Q178 22 180 14 L186 12 Q186 36 168 38 L142 38 Q134 38 134 30 Z" />
+      <path d="M130 44 L178 44 Q188 44 190 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M142 38 L140 44 M168 38 L170 44" stroke="currentColor" strokeWidth="1.3" />
+      {/* Santa */}
+      <path d="M146 22 Q146 10 156 10 Q166 10 166 22 Z" fill="#b8322a" />
+      <circle cx="156" cy="7" r="4.2" fill="#f4e2c6" />
+      <path d="M151.5 5.5 Q156 -3 162 1 L164 4 Q158 3 160.5 5.5 Z" fill="#b8322a" />
+      <circle cx="164.5" cy="4.5" r="1.6" fill="#f4f1ea" />
+      <path d="M151.8 7.5 Q156 15 160.2 7.5 Z" fill="#f4f1ea" />
+      <path d="M150 13 L145 8" stroke="#b8322a" strokeWidth="2.4" strokeLinecap="round" className="xmas-wave" />
+      {/* gift sack */}
+      <circle cx="172" cy="16" r="5.5" fill="#8a6a2a" />
+      </g>
+    </svg>
+  );
+}
+
+/** Santa's sleigh glides across the sky every so often, leaving a trail of gold sparkles. */
+export function SantaSleigh() {
+  return (
+    <div className="xmas-sleigh-track pointer-events-none absolute inset-x-0 top-[18%] z-0 h-24 overflow-hidden sm:top-[14%]" aria-hidden>
+      <div className="xmas-sleigh absolute left-0 top-4 h-10 w-40 sm:h-12 sm:w-52">
+        <div className="xmas-bob h-full w-full"><SleighSvg /></div>
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <span key={i} className="xmas-spark" style={{ left: `${-8 - i * 14}px`, top: `${18 + (i % 2) * 8 + Math.sin(i) * 4}px`, animationDelay: `${i * 0.12}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}

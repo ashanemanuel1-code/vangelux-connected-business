@@ -7,7 +7,7 @@ import { asset, whatsappLink, useSite } from '../lib/brand';
 import { label } from '../lib/format';
 import { Words, TypeLine, useParallax, delay, verseOfTheDay } from './motion';
 import { HeroLaunches } from './Launches';
-import { ChristmasGreeting, ChristmasLights, isChristmasSeason } from './Christmas';
+import { ChristmasGreeting, ChristmasLights, ChristmasTree, SantaSleigh, isChristmasSeason } from './Christmas';
 
 export default function ShowroomHome() {
   const { catalog, loading, error } = useCatalog();
@@ -31,7 +31,7 @@ export default function ShowroomHome() {
           {xmas && <div className="absolute -inset-[20%]" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(180,30,40,0.10), transparent 55%)' }} />}
           <div className="stage-light-b absolute -inset-[20%]" style={{ background: 'radial-gradient(ellipse at 15% 85%, rgba(201,162,74,0.10), transparent 45%)' }} />
         </div>
-        {xmas && <ChristmasLights />}
+        {xmas && <><ChristmasLights /><SantaSleigh /></>}
         <div className="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-5 py-12 lg:grid-cols-2">
           <div className="text-center lg:text-left">
             <img src={asset('brand/emblem-gold.png')} alt="" className="intro-glow mx-auto mb-8 h-16 lg:mx-0" />
@@ -52,6 +52,7 @@ export default function ShowroomHome() {
           <div ref={heroImg} className="intro-rise relative will-change-transform" style={delay(700)}>
             <div className="absolute -inset-4 rounded-full bg-gold/10 blur-3xl" />
             <img src={asset('brand/great-commission-tees.jpg')} alt="VANGELUX Great Commission oversized tees" className="relative w-full rounded-sm shadow-2xl ring-1 ring-gold/20" />
+            {xmas && <ChristmasTree className="absolute -bottom-6 -left-5 h-32 w-24 drop-shadow-[0_0_12px_rgba(0,0,0,0.6)] sm:-bottom-8 sm:-left-10 sm:h-44 sm:w-32" />}
           </div>
         </div>
         <ChevronDown className="absolute bottom-6 left-1/2 h-6 w-6 -translate-x-1/2 animate-bounce text-gold/60" />

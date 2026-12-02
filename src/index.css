@@ -137,3 +137,38 @@ body { @apply bg-ivory text-ink font-sans antialiased; -webkit-tap-highlight-col
   .xmas-snow { display: none; }
   .xmas-bulb, .xmas-greet { animation: none; }
 }
+
+/* Christmas tree: outline draws itself, star lights, ornaments pop in then twinkle */
+.xmas-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: xmas-draw 2.2s cubic-bezier(.6,.1,.3,1) 0.9s forwards; }
+.xmas-fill { opacity: 0; animation: xmas-fade 1.2s ease 1.4s forwards; }
+.xmas-draw-late { stroke-dasharray: 0.02 0.02; stroke-dashoffset: 0; opacity: 0; animation: xmas-fade 1s ease 2.6s forwards; }
+@keyframes xmas-draw { to { stroke-dashoffset: 0; } }
+@keyframes xmas-fade { to { opacity: 1; } }
+.xmas-ornament { opacity: 0; transform-box: fill-box; transform-origin: center; animation: xmas-pop .5s cubic-bezier(.3,1.6,.5,1) forwards, xmas-twinkle 2.6s ease-in-out infinite; }
+@keyframes xmas-pop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+.xmas-star { opacity: 0; transform-box: fill-box; transform-origin: center; animation: xmas-star-in .9s cubic-bezier(.3,1.5,.5,1) 2.9s forwards, xmas-star-pulse 3s ease-in-out 3.8s infinite; }
+@keyframes xmas-star-in { from { opacity: 0; transform: scale(.2) rotate(-120deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes xmas-star-pulse { 0%,100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.12); filter: brightness(1.35); } }
+
+/* Santa's sleigh: crosses the sky about every 22 seconds */
+.xmas-sleigh { transform: translateX(-260px); animation: xmas-fly 22s linear 4s infinite; }
+@keyframes xmas-fly {
+  0%   { transform: translate(-260px, 30px) rotate(-4deg); opacity: 0; }
+  2%   { opacity: 1; }
+  20%  { transform: translate(50vw, -6px) rotate(0deg); }
+  38%  { transform: translate(calc(100vw + 40px), -30px) rotate(-5deg); opacity: 1; }
+  40%, 100% { transform: translate(calc(100vw + 60px), -30px); opacity: 0; }
+}
+.xmas-bob { animation: xmas-bob 1.4s ease-in-out infinite; }
+@keyframes xmas-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.xmas-legs { animation: xmas-gallop .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: top center; }
+@keyframes xmas-gallop { from { transform: scaleX(1); } to { transform: scaleX(.7); } }
+.xmas-wave { transform-box: fill-box; transform-origin: 100% 100%; animation: xmas-wave .6s ease-in-out infinite alternate; }
+@keyframes xmas-wave { from { transform: rotate(-12deg); } to { transform: rotate(18deg); } }
+.xmas-spark { position: absolute; width: 4px; height: 4px; border-radius: 9999px; background: #f6e3a6; box-shadow: 0 0 6px 2px rgba(231,200,115,.8); animation: xmas-spark 0.9s ease-in-out infinite; }
+@keyframes xmas-spark { 0%,100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .xmas-sleigh-track { display: none; }
+  .xmas-draw { stroke-dashoffset: 0; animation: none; }
+  .xmas-fill, .xmas-draw-late, .xmas-ornament, .xmas-star { opacity: 1; animation: none; }
+}
