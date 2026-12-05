@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Mail, MessageCircle, Menu, X, Bell, ArrowRight } from 'lucide-react';
+import { Mail, MessageCircle, Bell, ArrowRight } from 'lucide-react';
 import { InstagramIcon as Instagram, FacebookIcon as Facebook, TikTokIcon as TikTok } from '../components/SocialIcons';
 import { CatalogProvider, useCatalog } from './useCatalog';
 import { useScrollReveal, Splash } from './motion';
@@ -17,7 +17,12 @@ export default function ShowroomLayout() {
   useEffect(() => { const f = () => setScrolled(window.scrollY > 30); f(); window.addEventListener('scroll', f); return () => window.removeEventListener('scroll', f); }, []);
   useEffect(() => { setOpen(false); }, [loc]);
   useEffect(() => { if (!loc.pathname.startsWith('/product/')) window.scrollTo(0, 0); }, [loc.pathname]);
-  useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [open]);
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    const f = () => { const h = document.documentElement.scrollHeight - window.innerHeight; setProgress(h > 0 ? Math.min(1, window.scrollY / h) : 0); };
+    f(); window.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f);
+    return () => { window.removeEventListener('scroll', f); window.removeEventListener('resize', f); };
+  }, [loc.pathname]);
   useScrollReveal();
 
   return (
@@ -25,21 +30,23 @@ export default function ShowroomLayout() {
       <div className="min-h-screen bg-ink text-ivory">
         <SplashWhenReady />
         {isChristmasSeason() && <Snowfall />}
-        <header className={`fixed inset-x-0 top-0 z-40 transition ${scrolled || loc.pathname !== '/' ? 'bg-ink/95 shadow-lg backdrop-blur' : 'bg-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        {open && <div className="menu-fade fixed inset-0 z-30 bg-black/35" onClick={() => setOpen(false)} aria-hidden />}
+        <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-500 ${scrolled || open || loc.pathname !== '/' ? 'bg-ink/95 shadow-lg backdrop-blur' : 'bg-transparent'}`} style={{ paddingTop: 'env(safe-area-inset-top)' }}>
           <LaunchBannerFromCatalog />
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-3">
+          <div className={`mx-auto flex max-w-7xl items-center justify-between px-5 transition-[padding] duration-500 ${scrolled ? 'py-2' : 'py-3'}`}>
             <Link to="/" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><img src={asset('brand/logo-white.png')} alt="VANGELUX" className="h-9 sm:h-10" /></Link>
             <nav className="hidden items-center gap-7 lg:flex">
               {TOP.map((l) => <NavLink key={l.to} to={l.to} className={({ isActive }) => `nav-link font-display text-xs tracking-[0.25em] transition hover:text-gold ${isActive ? 'is-active text-gold' : 'text-neutral-300'}`}>{l.title.toUpperCase()}</NavLink>)}
               <a href={whatsappLink('Hi VANGELUX! I would like to know more about your collection.')} target="_blank" rel="noreferrer" className="btn-sweep rounded-full border border-gold px-4 py-2 font-display text-[11px] tracking-[0.2em] text-gold transition hover:bg-gold hover:text-ink">ENQUIRE</a>
             </nav>
-            <button className="flex items-center gap-2 p-2 font-display text-[11px] tracking-[0.25em] text-ivory transition hover:text-gold" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}>
-              <span className="hidden sm:inline lg:hidden">MENU</span><Menu className="h-6 w-6" />
+            <button className="flex items-center gap-2 p-2 font-display text-[11px] tracking-[0.25em] text-ivory transition hover:text-gold" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+              <span className="hidden sm:inline lg:hidden">{open ? 'CLOSE' : 'MENU'}</span>
+              <span className={`burger ${open ? 'is-open' : ''}`} aria-hidden><i /><i /><i /></span>
             </button>
           </div>
+          {open && <div className="relative mx-auto max-w-7xl"><SiteMenu onClose={() => setOpen(false)} /></div>}
+          <div className="absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-gold-dark via-gold to-gold-light transition-transform duration-150" style={{ transform: `scaleX(${progress})`, opacity: scrolled ? 1 : 0 }} aria-hidden />
         </header>
-
-        {open && <SiteMenu onClose={() => setOpen(false)} />}
 
         <div key={loc.pathname} className="page-in"><Outlet /></div>
 
@@ -109,54 +116,42 @@ export const PAGES = [
 ];
 const TOP = PAGES.filter((p) => ['/collections', '/shop', '/story', '/wear-the-word', '/contact'].includes(p.to));
 
-/** Full-screen menu (the three-line button): every page one tap away. */
+/** Dropdown menu under the top bar (the three-line button): every page one tap away, page still visible behind. */
 function SiteMenu({ onClose }: { onClose: () => void }) {
   const site = useSite();
   const loc = useLocation();
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const y0 = window.scrollY; const sc = () => Math.abs(window.scrollY - y0) > 120 && onClose();
+    window.addEventListener('keydown', k); window.addEventListener('scroll', sc, { passive: true });
+    return () => { window.removeEventListener('keydown', k); window.removeEventListener('scroll', sc); };
+  }, [onClose]);
   return (
-    <div className="menu-in fixed inset-0 z-[70] overflow-y-auto bg-ink/[0.97] backdrop-blur" role="dialog" aria-modal aria-label="Menu" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
-      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 85% 10%, rgba(201,162,74,0.14), transparent 45%)' }} aria-hidden />
-      <div className="relative mx-auto flex min-h-full max-w-7xl flex-col px-5 py-3">
-        <div className="flex items-center justify-between">
-          <Link to="/" onClick={onClose}><img src={asset('brand/logo-white.png')} alt="VANGELUX" className="h-9 sm:h-10" /></Link>
-          <button onClick={onClose} className="flex items-center gap-2 p-2 font-display text-[11px] tracking-[0.25em] text-ivory hover:text-gold" aria-label="Close menu">
-            <span className="hidden sm:inline">CLOSE</span><X className="h-6 w-6" />
-          </button>
-        </div>
-        <div className="grid flex-1 items-center gap-12 py-10 lg:grid-cols-[1.4fr_1fr]">
-          <nav>
-            <ul>
-              {PAGES.map((p, i) => {
-                const on = p.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(p.to);
-                return (
-                  <li key={p.to} className="menu-item border-b border-white/5" style={{ animationDelay: `${80 + i * 55}ms` }}>
-                    <Link to={p.to} onClick={onClose} className="group flex items-baseline gap-4 py-3.5 sm:gap-6 sm:py-4">
-                      <span className={`w-7 font-display text-[11px] tracking-[0.2em] ${on ? 'text-gold' : 'text-neutral-600 group-hover:text-gold'}`}>0{i + 1}</span>
-                      <span className="flex-1">
-                        <span className={`block font-display text-2xl tracking-wide transition sm:text-4xl ${on ? 'text-gold' : 'text-ivory group-hover:translate-x-2 group-hover:text-gold'}`}>{p.title}</span>
-                        <span className="mt-0.5 block text-xs text-neutral-500">{p.text}</span>
-                      </span>
-                      {p.to === '/drop-alerts' ? <Bell className="h-5 w-5 text-gold" /> : <ArrowRight className="h-5 w-5 text-neutral-700 transition group-hover:translate-x-1 group-hover:text-gold" />}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-          <aside className="menu-item hidden lg:block" style={{ animationDelay: '420ms' }}>
-            <div className="overflow-hidden rounded-md ring-1 ring-gold/20"><img src={asset('brand/great-commission-tees.jpg')} alt="" className="aspect-[4/3] w-full object-cover" /></div>
-            <p className="mt-6 text-lg italic text-neutral-300">“{site.tagline}”</p>
-          </aside>
-        </div>
-        <div className="menu-item flex flex-col gap-4 border-t border-white/10 py-6 sm:flex-row sm:items-center sm:justify-between" style={{ animationDelay: '480ms' }}>
-          <a href={whatsappLink('Hi VANGELUX! I have an enquiry.')} target="_blank" rel="noreferrer" className="btn-sweep inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-3 font-display text-xs tracking-[0.2em] text-ink"><MessageCircle className="h-4 w-4" /> ORDER ON WHATSAPP</a>
-          <div className="flex items-center justify-center gap-5 text-neutral-400">
-            {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-gold"><Instagram className="h-5 w-5" /></a>}
-            {site.facebook && <a href={site.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-gold"><Facebook className="h-5 w-5" /></a>}
-            {site.tiktok && <a href={site.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="hover:text-gold"><TikTok className="h-5 w-5" /></a>}
-            <a href={`mailto:${site.email}`} aria-label="Email" className="hover:text-gold"><Mail className="h-5 w-5" /></a>
-          </div>
+    <div className="menu-drop absolute inset-x-3 top-1 overflow-hidden rounded-xl border border-gold/20 bg-ink/[0.98] shadow-[0_30px_60px_-20px_rgba(0,0,0,0.8)] backdrop-blur sm:left-auto sm:right-5 sm:w-[400px]" role="menu" aria-label="Menu">
+      <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 100% 0%, rgba(201,162,74,0.12), transparent 55%)' }} aria-hidden />
+      <nav className="relative max-h-[calc(100svh-120px)] overflow-y-auto p-2">
+        {PAGES.map((p, i) => {
+          const on = p.to === '/' ? loc.pathname === '/' : loc.pathname.startsWith(p.to);
+          return (
+            <Link key={p.to} to={p.to} onClick={onClose} role="menuitem" style={{ animationDelay: `${40 + i * 35}ms` }}
+              className={`menu-item group flex items-center gap-4 rounded-lg px-3 py-2.5 transition ${on ? 'bg-gold/10' : 'hover:bg-white/[0.04]'}`}>
+              <span className={`w-6 font-display text-[10px] tracking-[0.2em] ${on ? 'text-gold' : 'text-neutral-600 group-hover:text-gold'}`}>0{i + 1}</span>
+              <span className="flex-1">
+                <span className={`block font-display text-[15px] tracking-[0.12em] transition ${on ? 'text-gold' : 'text-ivory group-hover:translate-x-1 group-hover:text-gold'}`}>{p.title.toUpperCase()}</span>
+                <span className="block text-[11px] text-neutral-500">{p.text}</span>
+              </span>
+              {p.to === '/drop-alerts' ? <Bell className="h-4 w-4 text-gold" /> : <ArrowRight className="h-4 w-4 text-neutral-700 transition group-hover:translate-x-1 group-hover:text-gold" />}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="menu-item relative flex items-center justify-between gap-3 border-t border-white/10 px-4 py-3" style={{ animationDelay: '300ms' }}>
+        <a href={whatsappLink('Hi VANGELUX! I have an enquiry.')} target="_blank" rel="noreferrer" className="btn-sweep inline-flex items-center gap-2 rounded-full bg-gold px-4 py-2 font-display text-[10px] tracking-[0.2em] text-ink"><MessageCircle className="h-3.5 w-3.5" /> ORDER ON WHATSAPP</a>
+        <div className="flex items-center gap-4 text-neutral-400">
+          {site.instagram && <a href={site.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-gold"><Instagram className="h-4 w-4" /></a>}
+          {site.facebook && <a href={site.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-gold"><Facebook className="h-4 w-4" /></a>}
+          {site.tiktok && <a href={site.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok" className="hover:text-gold"><TikTok className="h-4 w-4" /></a>}
+          <a href={`mailto:${site.email}`} aria-label="Email" className="hover:text-gold"><Mail className="h-4 w-4" /></a>
         </div>
       </div>
     </div>
