@@ -55,5 +55,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     };
   }, [fetchCatalog]);
 
+  // A countdown with linked products: re-load right when it ends, so the new pieces appear on screen.
+  useEffect(() => {
+    const next = (catalog?.launches ?? [])
+      .filter((l) => (l.product_count ?? 0) > 0)
+      .map((l) => new Date(l.launch_at).getTime() - Date.now())
+      .filter((ms) => ms > 0 && ms < 2 ** 31 - 1)
+      .sort((a, b) => a - b)[0];
+    if (next === undefined) return;
+    const t = setTimeout(fetchCatalog, next + 1500);
+    return () => clearTimeout(t);
+  }, [catalog, fetchCatalog]);
+
   return <Ctx.Provider value={{ catalog, loading, error, live, refresh: fetchCatalog }}>{children}</Ctx.Provider>;
 }

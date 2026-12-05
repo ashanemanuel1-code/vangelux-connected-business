@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Bell, ArrowRight } from 'lucide-react';
 import { mediaUrl } from '../lib/storage';
@@ -145,12 +146,19 @@ export function HeroLaunches({ launches }: { launches: PublicLaunch[] }) {
               <p className="font-display text-[10px] tracking-[0.4em] text-gold">{live ? 'COMING SOON' : 'JUST LAUNCHED'}</p>
               <p className="mt-1 font-display text-lg tracking-wide text-ivory">{l.title}</p>
               {l.subtitle && <p className="mt-0.5 line-clamp-2 text-xs text-neutral-400">{l.subtitle}</p>}
+              {live && (l.product_count ?? 0) > 0 && <p className="mt-1 font-display text-[10px] tracking-[0.3em] text-gold-light">{l.product_count} NEW PIECE{l.product_count! > 1 ? 'S' : ''} DROPPING</p>}
               <div className="mt-3 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
                 {live ? <Clock ms={at.getTime() - now} /> : <span className="font-display text-sm tracking-[0.2em] text-gold-light">{(l.ended_text ?? '').toUpperCase()}</span>}
-                <a href={href} target="_blank" rel="noreferrer" className="btn-sweep inline-flex items-center gap-1.5 rounded-full border border-gold px-4 py-1.5 font-display text-[10px] tracking-[0.2em] text-gold transition hover:bg-gold hover:text-ink">
+{!live && (l.product_count ?? 0) > 0 && !l.link_url ? (
+                  <Link to="/shop" className="btn-sweep inline-flex items-center gap-1.5 rounded-full bg-gold px-4 py-1.5 font-display text-[10px] tracking-[0.2em] text-ink transition hover:bg-gold-light">
+                    <ArrowRight className="h-3.5 w-3.5" /> {(l.button_label || 'SHOP THE DROP').toUpperCase()}
+                  </Link>
+                ) : (
+                                <a href={href} target="_blank" rel="noreferrer" className="btn-sweep inline-flex items-center gap-1.5 rounded-full border border-gold px-4 py-1.5 font-display text-[10px] tracking-[0.2em] text-gold transition hover:bg-gold hover:text-ink">
                   {l.link_url ? <ArrowRight className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}
                   {(l.button_label || (l.link_url ? (live ? 'LEARN MORE' : 'SHOP NOW') : live ? 'NOTIFY ME' : 'ENQUIRE')).toUpperCase()}
                 </a>
+                )}
               </div>
             </div>
           </div>

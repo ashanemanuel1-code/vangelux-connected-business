@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Plus, Timer, ImagePlus, Camera, Pencil, Trash2, Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { Plus, Timer, ImagePlus, Camera, Pencil, Trash2, Eye, EyeOff, Loader2, X, PackageCheck, Search, CheckCircle2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { uploadMedia, mediaUrl, deleteMedia } from '../lib/storage';
 import { useLiveRefresh } from '../lib/useRealtime';
@@ -9,8 +9,9 @@ import { Badge, Button, Card, Empty, Field, Modal, PageHeader, Spinner, useToast
 
 type Draft = {
   id?: string; title: string; subtitle: string; image_path: string | null; when: string;
-  button_label: string; link_url: string; ended_text: string; show_banner: boolean; is_active: boolean;
+  button_label: string; link_url: string; ended_text: string; show_banner: boolean; is_active: boolean; product_ids: string[];
 };
+type Prod = { id: string; name: string; sku: string | null; status: string; thumb: string | null };
 
 /** ISO time → value for <input type="datetime-local"> in this phone's/computer's own time zone. */
 const toLocalInput = (iso: string) => { const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -27,19 +28,26 @@ export default function Countdowns() {
   const fileRef = useRef<HTMLInputElement>(null);
   const camRef = useRef<HTMLInputElement>(null);
   const now = useNow(rows.length > 0);
+  const [products, setProducts] = useState<Prod[]>([]);
+  const [pq, setPq] = useState('');
 
   const load = useCallback(async () => {
     const { data, error } = await supabase.from('launches').select('*').order('launch_at', { ascending: false });
     if (error) toast('error', /launches/.test(error.message) ? 'Run the latest database update (SQL) in Supabase to use Countdowns.' : errMsg(error));
     setRows((data ?? []) as Launch[]); setLoading(false);
+    const pr = await supabase.from('products').select('id,name,sku,status,product_images(storage_path,is_main)').neq('status', 'archived').order('name');
+    setProducts(((pr.data ?? []) as { id: string; name: string; sku: string | null; status: string; product_images: { storage_path: string; is_main: boolean }[] }[])
+      .map((p) => ({ id: p.id, name: p.name, sku: p.sku, status: p.status, thumb: (p.product_images.find((i) => i.is_main) ?? p.product_images[0])?.storage_path ?? null })));
   }, [toast]);
+  const byId = (id: string) => products.find((p) => p.id === id);
   useEffect(() => { load(); }, [load]);
   useLiveRefresh(['launches'], load);
 
   function open(l?: Launch) {
     setEdit(l
-      ? { id: l.id, title: l.title, subtitle: l.subtitle ?? '', image_path: l.image_path, when: toLocalInput(l.launch_at), button_label: l.button_label ?? '', link_url: l.link_url ?? '', ended_text: l.ended_text ?? '', show_banner: l.show_banner, is_active: l.is_active }
-      : { title: '', subtitle: '', image_path: null, when: inDays(7), button_label: '', link_url: '', ended_text: 'OUT NOW', show_banner: true, is_active: true });
+      ? { id: l.id, title: l.title, subtitle: l.subtitle ?? '', image_path: l.image_path, when: toLocalInput(l.launch_at), button_label: l.button_label ?? '', link_url: l.link_url ?? '', ended_text: l.ended_text ?? '', show_banner: l.show_banner, is_active: l.is_active, product_ids: l.product_ids ?? [] }
+      : { title: '', subtitle: '', image_path: null, when: inDays(7), button_label: '', link_url: '', ended_text: 'OUT NOW', show_banner: true, is_active: true, product_ids: [] });
+    setPq('');
     setOldPath(l?.image_path ?? null);
   }
 
@@ -63,13 +71,19 @@ export default function Countdowns() {
     const row = {
       title: edit.title.trim(), subtitle: edit.subtitle.trim() || null, image_path: edit.image_path, launch_at: at.toISOString(),
       button_label: edit.button_label.trim() || null, link_url: edit.link_url.trim() || null, ended_text: edit.ended_text.trim() || null,
-      show_banner: edit.show_banner, is_active: edit.is_active,
+      show_banner: edit.show_banner, is_active: edit.is_active, product_ids: edit.product_ids,
+      // moved to a future time again → it will publish again when it ends
+      ...(at.getTime() > Date.now() ? { products_published_at: null } : {}),
     };
     const { error } = edit.id ? await supabase.from('launches').update(row).eq('id', edit.id) : await supabase.from('launches').insert(row);
     setSaving(false);
-    if (error) return toast('error', /launches/.test(error.message) ? 'Run the latest database update (SQL) in Supabase first.' : errMsg(error));
+    if (error) return toast('error', /launches|product_ids|products_published_at/.test(error.message) ? 'Run the latest database update (SQL) in Supabase first.' : errMsg(error));
+    if (at.getTime() <= Date.now() && edit.product_ids.length) await supabase.rpc('publish_due_launches');
     if (oldPath && oldPath !== edit.image_path) await deleteMedia([oldPath]);
-    toast('ok', at.getTime() > Date.now() ? 'Countdown saved — it is live on your website' : 'Saved (this time has already passed)');
+    const n = edit.product_ids.length;
+    toast('ok', at.getTime() > Date.now()
+      ? `Countdown saved — it is live on your website${n ? `. ${n} product${n > 1 ? 's' : ''} will publish when it ends` : ''}`
+      : `Saved (this time has already passed)${n ? ' — linked products are published now' : ''}`);
     setEdit(null); load();
   }
 
@@ -127,6 +141,14 @@ export default function Countdowns() {
                     <p className="text-xs text-neutral-500">{new Date(l.launch_at).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}{l.show_banner ? ' · top banner' : ''}</p>
                     <Badge tone={st.tone}>{st.text}</Badge>
                   </div>
+                  {(l.product_ids?.length ?? 0) > 0 && (
+                    <p className={`mt-2 flex items-center gap-1.5 text-xs ${l.products_published_at ? 'text-green-700' : 'text-neutral-600'}`}>
+                      {l.products_published_at ? <CheckCircle2 className="h-3.5 w-3.5" /> : <PackageCheck className="h-3.5 w-3.5 text-gold-dark" />}
+                      {l.products_published_at
+                        ? `Published ${l.product_ids!.length} product${l.product_ids!.length > 1 ? 's' : ''} on ${new Date(l.products_published_at).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`
+                        : `Will publish: ${l.product_ids!.map((id) => byId(id)?.name ?? 'a product').join(', ')}`}
+                    </p>
+                  )}
                   <div className="mt-3 flex gap-4 text-sm font-semibold text-gold-dark">
                     <button className="flex items-center gap-1" onClick={() => open(l)}><Pencil className="h-3.5 w-3.5" /> Edit</button>
                     <button className="flex items-center gap-1" onClick={() => toggle(l)}>{l.is_active ? <><EyeOff className="h-3.5 w-3.5" /> Hide</> : <><Eye className="h-3.5 w-3.5" /> Show</>}</button>
@@ -168,6 +190,42 @@ export default function Countdowns() {
           {edit.when && !Number.isNaN(new Date(edit.when).getTime()) && new Date(edit.when).getTime() > now && (
             <div className="rounded-xl bg-ink p-3"><p className="mb-2 text-center text-[10px] tracking-[0.25em] text-gold">PREVIEW</p><div className="flex justify-center"><Clock ms={new Date(edit.when).getTime() - now} /></div></div>
           )}
+
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <p className="flex items-center gap-2 text-sm font-semibold"><PackageCheck className="h-4 w-4 text-gold-dark" /> Products to publish when the countdown ends</p>
+            <p className="mt-1 text-xs text-neutral-500">Tick your <b>unpublished</b> products for this drop. They stay hidden until the countdown reaches zero, then go live on the website by themselves.</p>
+            {edit.product_ids.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {edit.product_ids.map((id) => (
+                  <span key={id} className="tag-pop flex items-center gap-1 rounded-full bg-ink py-1 pl-3 pr-1.5 text-xs text-ivory">{byId(id)?.name ?? 'Product'}
+                    <button type="button" onClick={() => setEdit({ ...edit, product_ids: edit.product_ids.filter((x) => x !== id) })} className="rounded-full p-0.5 hover:bg-white/20" aria-label="Remove"><X className="h-3 w-3" /></button></span>
+                ))}
+              </div>
+            )}
+            {(() => {
+              const drafts = products.filter((p) => p.status === 'draft' && !edit.product_ids.includes(p.id) && (!pq || `${p.name} ${p.sku ?? ''}`.toLowerCase().includes(pq.toLowerCase())));
+              const anyDraft = products.some((p) => p.status === 'draft');
+              if (!anyDraft) return <p className="mt-3 text-xs text-neutral-500">You have no unpublished products. In <b>Products</b>, save a product as <b>Draft</b> and it will appear here.</p>;
+              return <>
+                <div className="relative mt-3"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                  <input className="field pl-9 text-sm" placeholder="Search unpublished products" value={pq} onChange={(e) => setPq(e.target.value)} /></div>
+                <div className="mt-2 max-h-56 space-y-1 overflow-y-auto">
+                  {drafts.map((p) => (
+                    <button key={p.id} type="button" onClick={() => setEdit({ ...edit, product_ids: [...edit.product_ids, p.id] })}
+                      className="flex w-full items-center gap-3 rounded-lg bg-white p-2 text-left text-sm ring-1 ring-neutral-200 hover:ring-gold">
+                      {p.thumb ? <img src={mediaUrl(p.thumb)} alt="" className="h-10 w-10 rounded object-cover" /> : <div className="h-10 w-10 rounded bg-neutral-100" />}
+                      <span className="flex-1"><span className="block font-medium">{p.name}</span>{p.sku && <span className="text-xs text-neutral-400">{p.sku}</span>}</span>
+                      <Plus className="h-4 w-4 text-gold-dark" />
+                    </button>
+                  ))}
+                  {!drafts.length && <p className="p-2 text-xs text-neutral-500">{pq ? 'No match.' : 'All unpublished products are already added.'}</p>}
+                </div>
+              </>;
+            })()}
+            {edit.product_ids.length > 0 && edit.when && new Date(edit.when).getTime() <= now && (
+              <p className="mt-2 text-xs font-medium text-amber-700">This time has already passed — these products will be published as soon as you save.</p>
+            )}
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Button text (optional)" hint="Blank = “Notify me on WhatsApp”"><input className="field" value={edit.button_label} onChange={(e) => setEdit({ ...edit, button_label: e.target.value })} placeholder="e.g. See the teaser" /></Field>

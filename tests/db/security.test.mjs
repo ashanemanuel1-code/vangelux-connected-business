@@ -200,6 +200,42 @@ const da = (await db.query(`select name, phone from drop_alerts order by phone`)
 ok(da.length === 2 && da[1].phone === '94776271143' && da[1].name === 'Nimal', 'numbers cleaned to 94…, repeats merged, name kept');
 await db.query(`delete from drop_alerts`);
 
+console.log('\n== Countdowns publish linked products ==');
+await asUser(OWNER);
+const mk = async (name, status) => (await db.query(`insert into products (name, sku, selling_price, status) values ($1, 'VGX-L-' || md5($1), 1000, $2) returning id`, [name, status])).rows[0].id;
+const dueDraft = await mk('Advent Tee', 'draft'), dueArch = await mk('Old Tee', 'archived'), laterDraft = await mk('Easter Tee', 'draft');
+await db.query(`insert into launches (title, launch_at, product_ids) values ('Advent', now() - interval '1 minute', $1), ('Easter', now() + interval '3 days', $2)`, [[dueDraft, dueArch], [laterDraft]]);
+await asAnon();
+const cl = (await db.query(`select get_showroom_catalog() as c`)).rows[0].c;
+ok(cl.products.some((p) => p.name === 'Advent Tee'), 'ended countdown publishes its draft product when the website loads');
+ok(!cl.products.some((p) => p.name === 'Old Tee' || p.name === 'Easter Tee'), 'archived and future-countdown products stay hidden');
+ok(cl.launches.find((l) => l.title === 'Easter')?.product_count === 1, 'countdown shows how many pieces it will release');
+await asUser(OWNER);
+await db.query(`update products set status = 'draft' where id = $1`, [dueDraft]);
+await db.query(`select publish_due_launches()`);
+ok((await db.query(`select status from products where id = $1`, [dueDraft])).rows[0].status === 'draft', 'a countdown publishes only once (you can unpublish afterwards)');
+await db.query(`delete from launches`); await db.query(`delete from products where id = any($1)`, [[dueDraft, dueArch, laterDraft]]);
+
+console.log('\n== Chatbot ==');
+await db.query(`insert into bot_answers (question, phrases, answer) values ('Do you deliver island-wide?', '{delivery,courier}', 'Yes, island-wide.'), ('Hidden', '{}', 'x')`);
+await db.query(`update bot_answers set is_active = false where question = 'Hidden'`);
+await asAnon();
+const cb = (await db.query(`select get_showroom_catalog() as c`)).rows[0].c;
+ok(cb.faq.length === 1 && cb.faq[0].phrases.includes('courier'), 'website gets only active chatbot answers');
+await expectError(`select * from public.bot_answers`, 'anon cannot read the answers table directly');
+await db.query(`select log_bot_question('Do you have kids sizes?')`);
+await db.query(`select log_bot_question('do you have KIDS sizes')`);
+await db.query(`select log_bot_question('Can I pay by card?')`);
+await expectError(`select * from public.bot_questions`, 'anon cannot read the unanswered questions');
+await expectError(`insert into public.bot_questions (question, qkey) values ('x','x')`, 'anon cannot write questions directly');
+await asUser(OWNER);
+const bq = (await db.query(`select question, times_asked from bot_questions order by times_asked desc`)).rows;
+ok(bq.length === 2 && bq[0].times_asked === 2, 'repeat questions are counted, not duplicated');
+await db.query(`update bot_questions set status = 'answered'`);
+await asAnon(); await db.query(`select log_bot_question('Can I pay by card?')`); await asUser(OWNER);
+ok((await db.query(`select status from bot_questions where question = 'Can I pay by card?'`)).rows[0].status === 'open', 'an answered question asked again goes back to open');
+await db.query(`delete from bot_questions`); await db.query(`delete from bot_answers`);
+
 console.log('\n== From stock or to order (pre-orders) ==');
 await db.query(`insert into inventory_movements (product_id,size,color,movement_type,quantity) values ($1,'S','Black','addition',2)`, [p1]);
 const stockS = async () => Number((await db.query(`select quantity from stock_levels where product_id=$1 and size='S'`, [p1])).rows[0]?.quantity ?? 0);

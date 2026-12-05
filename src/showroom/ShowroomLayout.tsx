@@ -6,6 +6,7 @@ import { CatalogProvider, useCatalog } from './useCatalog';
 import { useScrollReveal, Splash } from './motion';
 import { LaunchBanner } from './Launches';
 import { Snowfall, isChristmasSeason } from './Christmas';
+import { ChatBot } from './bot/ChatBot';
 import { SizeGuideLink } from './SizeGuide';
 import { asset, whatsappLink, useSite } from '../lib/brand';
 
@@ -83,6 +84,7 @@ export default function ShowroomLayout() {
           </div>
         </footer>
 
+        <ChatBot />
         <a href={whatsappLink('Hi VANGELUX! I have an enquiry.')} target="_blank" rel="noreferrer" aria-label="WhatsApp"
           className="wa-pulse fixed bottom-5 right-5 z-40 isolate flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-110" style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
           <MessageCircle className="h-7 w-7" />

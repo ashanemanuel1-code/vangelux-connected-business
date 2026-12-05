@@ -80,9 +80,9 @@ export interface PublicCollection {
   description: string | null; artwork_path: string | null; status: CollectionStatus; sort_order: number;
 }
 export interface PublicSizeChart { id: string; name: string; image_path: string; notes: string | null }
-export interface PublicLaunch { id: string; title: string; subtitle: string | null; image_path: string | null; launch_at: string; button_label: string | null; link_url: string | null; ended_text: string | null; show_banner: boolean }
-export interface Launch extends PublicLaunch { is_active: boolean; created_at: string }
-export interface PublicCatalog { version: number; collections: PublicCollection[]; products: PublicProduct[]; size_charts?: PublicSizeChart[]; site?: Record<string, string>; launches?: PublicLaunch[]; wall?: PublicWallPhoto[] }
+export interface PublicLaunch { id: string; title: string; subtitle: string | null; image_path: string | null; launch_at: string; button_label: string | null; link_url: string | null; ended_text: string | null; show_banner: boolean; product_count?: number }
+export interface Launch extends PublicLaunch { is_active: boolean; created_at: string; product_ids?: string[]; products_published_at?: string | null }
+export interface PublicCatalog { version: number; collections: PublicCollection[]; products: PublicProduct[]; size_charts?: PublicSizeChart[]; site?: Record<string, string>; launches?: PublicLaunch[]; wall?: PublicWallPhoto[]; faq?: PublicFaq[] }
 export interface SizeChart { id: string; name: string; image_path: string | null; notes: string | null; is_published: boolean; sort_order: number; created_at: string }
 
 export const PRODUCT_STATUSES: ProductStatus[] = ['draft', 'published', 'archived'];
@@ -96,3 +96,6 @@ export const MOVEMENT_TYPES = ['initial', 'addition', 'return', 'damaged', 'adju
 export interface PublicWallPhoto { id: string; image_path: string; name: string | null; caption: string | null; instagram: string | null; product_id: string | null; product_name: string | null }
 export interface CustomerPhoto { id: string; image_path: string; name: string | null; caption: string | null; instagram: string | null; product_id: string | null; is_published: boolean; sort_order: number; created_at: string }
 export interface DropAlert { id: string; name: string | null; phone: string; source: string | null; created_at: string }
+export interface PublicFaq { id: string; question: string; phrases: string[]; answer: string; link_url: string | null }
+export interface BotAnswer extends PublicFaq { is_active: boolean; created_at: string; updated_at: string }
+export interface BotQuestion { id: string; question: string; times_asked: number; first_asked_at: string; last_asked_at: string; status: 'open' | 'answered' | 'ignored'; answer_id: string | null }
