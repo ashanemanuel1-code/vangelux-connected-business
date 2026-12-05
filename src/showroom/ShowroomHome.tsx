@@ -1,26 +1,29 @@
-import { useMemo, useState } from 'react';
-import { ChevronDown, MessageCircle, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, MessageCircle, ArrowRight } from 'lucide-react';
 import { useCatalog } from './useCatalog';
-import ProductCard from './ProductCard';
 import { mediaUrl } from '../lib/storage';
 import { asset, whatsappLink, useSite } from '../lib/brand';
-import { label } from '../lib/format';
-import { Words, TypeLine, useParallax, delay, verseOfTheDay } from './motion';
+import { Words, useParallax, delay, verseOfTheDay } from './motion';
 import { HeroLaunches } from './Launches';
-import { WearTheWord, DropAlertsSignup, VerseShareButton } from './Community';
+import { WallGallery, DropAlertsSignup, VerseShareButton } from './Community';
+import { SectionHead, ShopGrid } from './Sections';
 import { ChristmasGreeting, ChristmasLights, ChristmasTree, SantaSleigh, isChristmasSeason } from './Christmas';
 
 export default function ShowroomHome() {
-  const { catalog, loading, error } = useCatalog();
+  const { catalog } = useCatalog();
   const site = useSite();
-  const [col, setCol] = useState('');
-  const [cat, setCat] = useState('');
-  const products = useMemo(() => catalog?.products ?? [], [catalog]);
-  const categories = useMemo(() => [...new Set(products.map((p) => p.category).filter(Boolean))] as string[], [products]);
-  const shown = products.filter((p) => (!col || p.collection_id === col) && (!cat || p.category === cat));
+  const products = catalog?.products ?? [];
+  const wall = catalog?.wall ?? [];
   const heroImg = useParallax<HTMLDivElement>(0.12);
   const [verse, verseRef] = verseOfTheDay();
   const xmas = isChristmasSeason();
+  const firstCol = catalog?.collections?.find((c) => c.artwork_path);
+  const tiles = [
+    { to: '/collections', title: 'Collections', text: 'Every volume, every message.', cta: 'BROWSE', img: firstCol ? mediaUrl(firstCol.artwork_path) : asset('brand/great-commission-artwork.jpg') },
+    { to: '/shop', title: 'Shop', text: products.length ? `${products.length} pieces · order on WhatsApp` : 'The full catalogue.', cta: 'SHOP NOW', img: asset('brand/great-commission-tees.jpg') },
+    { to: '/story', title: 'Our story', text: 'Why VANGELUX exists.', cta: 'READ', img: asset('brand/emblem-gold.png'), contain: true },
+    { to: '/wear-the-word', title: 'Wear the Word', text: 'Our people. His message.', cta: 'SEE THE WALL', img: wall[0] ? mediaUrl(wall[0].image_path) : asset('brand/great-commission-tees.jpg') },
+  ];
   const titleWords = site.heroTitle.split(/\s+/).filter(Boolean).length;
 
   return (
@@ -43,8 +46,8 @@ export default function ShowroomHome() {
             </h1>
             <p className="intro-rise mt-6 text-lg italic text-neutral-300" style={delay(1300)}>“{site.tagline}”</p>
             <div className="intro-rise mt-10 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start" style={delay(1550)}>
-              <a href="#shop" onClick={(e) => { e.preventDefault(); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}
-                className="btn-sweep rounded-full bg-gold px-8 py-3.5 font-display text-xs font-semibold tracking-[0.25em] text-ink transition hover:bg-gold-light">EXPLORE THE COLLECTION</a>
+              <Link to="/shop"
+                className="btn-sweep rounded-full bg-gold px-8 py-3.5 font-display text-xs font-semibold tracking-[0.25em] text-ink transition hover:bg-gold-light">EXPLORE THE COLLECTION</Link>
               <a href={whatsappLink('Hi VANGELUX! I would like to know more.')} target="_blank" rel="noreferrer"
                 className="btn-sweep flex items-center justify-center gap-2 rounded-full border border-white/25 px-8 py-3.5 font-display text-xs tracking-[0.25em] transition hover:border-gold hover:text-gold"><MessageCircle className="h-4 w-4" /> ENQUIRE</a>
             </div>
@@ -59,27 +62,6 @@ export default function ShowroomHome() {
         <ChevronDown className="absolute bottom-6 left-1/2 h-6 w-6 -translate-x-1/2 animate-bounce text-gold/60" />
       </section>
 
-      {/* STORY */}
-      <section id="story" className="bg-ivory text-ink">
-        <div className="mx-auto max-w-5xl px-5 py-24 text-center">
-          <p data-reveal className="font-display text-xs tracking-[0.45em] text-gold-dark">OUR STORY</p>
-          <h2 data-reveal style={delay(100)} className="mt-4 whitespace-pre-line font-display text-3xl font-semibold tracking-wide sm:text-4xl">{site.storyTitle}</h2>
-          <div data-reveal="zoom" style={delay(200)} className="gold-rule mx-auto my-10 w-40" />
-          <p data-reveal style={delay(250)} className="mx-auto max-w-3xl whitespace-pre-line text-lg leading-relaxed text-neutral-700">{site.storyText}</p>
-          <div className="mt-14 grid gap-6 text-left md:grid-cols-2">
-            <div data-reveal style={delay(100)} className="rounded-sm border border-neutral-300 bg-white p-8 transition duration-500 hover:-translate-y-1 hover:shadow-xl">
-              <p className="font-display text-xs tracking-[0.3em] text-gold-dark">TO THE WORLD</p>
-              <p className="mt-3 whitespace-pre-line text-neutral-700">{site.toWorld}</p>
-            </div>
-            <div data-reveal style={delay(250)} className="rounded-sm border border-neutral-300 bg-white p-8 transition duration-500 hover:-translate-y-1 hover:shadow-xl">
-              <p className="font-display text-xs tracking-[0.3em] text-gold-dark">TO THE WEARER</p>
-              <p className="mt-3 whitespace-pre-line text-neutral-700">{site.toWearer}</p>
-            </div>
-          </div>
-          {site.scripture && <TypeLine text={site.scripture} className="mt-12 font-display text-sm uppercase tracking-[0.2em] text-neutral-500" />}
-        </div>
-      </section>
-
       {/* VERSE OF THE DAY */}
       <section className="relative overflow-hidden border-y border-gold/15 bg-ink">
         <div className="stage-light-b pointer-events-none absolute -inset-[30%]" style={{ background: 'radial-gradient(ellipse at 50% 50%, rgba(201,162,74,0.10), transparent 45%)' }} aria-hidden />
@@ -91,71 +73,48 @@ export default function ShowroomHome() {
         </div>
       </section>
 
-      {/* COLLECTIONS */}
-      <section id="collections" className="mx-auto max-w-7xl px-5 py-24">
-        <div data-reveal className="text-center"><p className="font-display text-xs tracking-[0.45em] text-gold">COLLECTIONS</p>
-          <h2 className="mt-3 font-display text-3xl tracking-wide">{site.collectionsTitle}</h2></div>
-        {loading ? <div className="flex justify-center py-16"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div> : (
-          <div className="mt-12 grid gap-6 md:grid-cols-2">
-            {(catalog?.collections ?? []).map((c, ci) => {
-              const count = products.filter((p) => p.collection_id === c.id).length;
-              return (
-                <button key={c.id} onClick={() => { setCol(c.id); document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' }); }}
-                  data-reveal style={delay(ci * 150)} className="group relative overflow-hidden rounded-sm border border-white/10 bg-charcoal text-left transition-colors duration-500 hover:border-gold/40">
-                  <div className="aspect-[16/10] overflow-hidden bg-black">
-                    {c.artwork_path ? <img src={mediaUrl(c.artwork_path)} alt={c.name} className="h-full w-full object-contain transition duration-700 group-hover:scale-105" />
-                      : <div className="flex h-full items-center justify-center"><img src={asset('brand/emblem-gold.png')} className="h-20 opacity-40" alt="" /></div>}
-                  </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between"><p className="font-display text-xs tracking-[0.3em] text-gold">{c.volume_label}</p>
-                      <span className="rounded-full border border-gold/40 px-2.5 py-0.5 text-[10px] uppercase tracking-wider text-gold">{label(c.status)}</span></div>
-                    <h3 className="mt-2 font-display text-2xl tracking-wide">{c.name}</h3>
-                    {c.tagline && <p className="mt-1 text-sm tracking-wider text-neutral-300">{c.tagline}</p>}
-                    {c.scripture && <p className="mt-1 text-xs italic text-neutral-500">{c.scripture}</p>}
-                    {c.description && <p className="mt-3 line-clamp-3 text-sm text-neutral-400">{c.description}</p>}
-                    <p className="mt-4 font-display text-[11px] tracking-[0.25em] text-gold group-hover:underline">{count ? `VIEW ${count} PIECE${count > 1 ? 'S' : ''} →` : 'COMING SOON'}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* SHOP */}
-      <section id="shop" className="border-t border-white/5 bg-charcoal/40">
-        <div className="mx-auto max-w-7xl px-5 py-24">
-          <div data-reveal className="text-center"><p className="font-display text-xs tracking-[0.45em] text-gold">THE CATALOGUE</p>
-            <h2 className="mt-3 font-display text-3xl tracking-wide">{site.shopTitle}</h2></div>
-          <div className="no-scrollbar mt-10 flex gap-2 overflow-x-auto pb-1 md:justify-center">
-            <Chip on={!col && !cat} onClick={() => { setCol(''); setCat(''); }}>All</Chip>
-            {(catalog?.collections ?? []).map((c) => <Chip key={c.id} on={col === c.id} onClick={() => setCol(col === c.id ? '' : c.id)}>{c.volume_label ?? c.name}</Chip>)}
-            {categories.map((c) => <Chip key={c} on={cat === c} onClick={() => setCat(cat === c ? '' : c)}>{c}</Chip>)}
-          </div>
-          {loading ? <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-gold" /></div>
-            : error === 'not-configured' ? <p className="py-20 text-center text-neutral-500">The showroom is being set up. Please check back soon.</p>
-            : error ? <p className="py-20 text-center text-neutral-500">We couldn't load the catalogue right now. Please refresh in a moment.</p>
-            : shown.length === 0 ? (
-              <div className="py-20 text-center">
-                <p className="font-display tracking-widest text-neutral-400">NEW PIECES ARE ON THE WAY</p>
-                <p className="mt-2 text-sm text-neutral-500">Follow <a className="text-gold" href={site.instagram} target="_blank" rel="noreferrer">{site.instagramHandle}</a> for the launch.</p>
+      {/* EXPLORE — one tap to each page */}
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
+        <SectionHead eyebrow="EXPLORE" title="Find your way around" />
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {tiles.map((t, i) => (
+            <Link key={t.to} to={t.to} data-reveal style={delay(i * 110)}
+              className="explore-tile group relative block aspect-[4/5] overflow-hidden rounded-md ring-1 ring-gold/15">
+              <img src={t.img} alt="" className={`absolute inset-0 h-full w-full transition duration-[1.2s] group-hover:scale-110 ${t.contain ? 'object-contain p-10 opacity-70' : 'object-cover'}`} loading="lazy" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/10" />
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                <p className="font-display text-[10px] tracking-[0.35em] text-gold">0{i + 1}</p>
+                <p className="mt-1 font-display text-lg tracking-wide text-ivory sm:text-xl">{t.title}</p>
+                <p className="mt-1 hidden text-xs text-neutral-400 sm:block">{t.text}</p>
+                <span className="mt-3 inline-flex items-center gap-1 font-display text-[10px] tracking-[0.25em] text-gold">{t.cta} <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-1" /></span>
               </div>
-            ) : (
-              <div className="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4">
-                {shown.map((p, i) => <div key={p.id} data-reveal style={delay((i % 4) * 110)}><ProductCard p={p} index={i} /></div>)}
-              </div>
-            )}
+            </Link>
+          ))}
         </div>
       </section>
-      {/* WEAR THE WORD (Admin → Community) */}
-      <WearTheWord photos={catalog?.wall ?? []} />
+
+      {/* NEW ARRIVALS */}
+      {products.length > 0 && (
+        <section className="border-t border-white/5 bg-charcoal/40">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
+            <SectionHead eyebrow="NEW ARRIVALS" title={site.shopTitle} to="/shop" cta={`VIEW ALL ${products.length}`} />
+            <ShopGrid limit={4} />
+          </div>
+        </section>
+      )}
+
+      {/* WEAR THE WORD preview */}
+      {wall.length > 0 && (
+        <section className="border-t border-white/5">
+          <div className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
+            <SectionHead eyebrow="WEAR THE WORD" title="Our people. His message." to="/wear-the-word" cta="SEE THE WALL" />
+            <div className="mt-10"><WallGallery photos={wall} limit={4} /></div>
+          </div>
+        </section>
+      )}
 
       {/* DROP ALERTS */}
       <DropAlertsSignup />
     </main>
   );
-}
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button onClick={onClick} className={`shrink-0 rounded-full border px-4 py-2 font-display text-[11px] tracking-[0.2em] transition ${on ? 'border-gold bg-gold text-ink' : 'border-white/15 text-neutral-300 hover:border-gold hover:text-gold'}`}>{String(children).toUpperCase()}</button>;
 }

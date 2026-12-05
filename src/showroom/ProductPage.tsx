@@ -63,7 +63,7 @@ export default function ProductPage() {
 
   return (
     <main className="mx-auto max-w-7xl px-5 pb-24 pt-24">
-      <Link to="/" className="mb-6 inline-flex items-center gap-2 text-xs tracking-[0.2em] text-neutral-400 hover:text-gold"><ArrowLeft className="h-4 w-4" /> BACK</Link>
+      <Link to="/shop" className="mb-6 inline-flex items-center gap-2 text-xs tracking-[0.2em] text-neutral-400 hover:text-gold"><ArrowLeft className="h-4 w-4" /> BACK TO SHOP</Link>
       <div className="grid gap-10 lg:grid-cols-2">
         <div data-reveal="fade">
           <Gallery images={photos} active={active} onChange={setActive} alt={p.name} />

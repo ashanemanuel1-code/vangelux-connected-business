@@ -7,6 +7,7 @@ import { ToastProvider, Spinner } from './components/ui';
 import ShowroomLayout from './showroom/ShowroomLayout';
 import ShowroomHome from './showroom/ShowroomHome';
 import ProductPage from './showroom/ProductPage';
+import { CollectionsPage, ShopPage, StoryPage, WearTheWordPage, DropAlertsPage, ContactPage } from './showroom/Pages';
 import { isNativeApp } from './lib/native';
 
 // Admin code is split out so customers never download it.
@@ -58,6 +59,12 @@ export default function App() {
                 : <Route element={<ShowroomLayout />}>
                     <Route index element={<ShowroomHome />} />
                     <Route path="product/:id" element={<ProductPage />} />
+                    <Route path="collections" element={<CollectionsPage />} />
+                    <Route path="shop" element={<ShopPage />} />
+                    <Route path="story" element={<StoryPage />} />
+                    <Route path="wear-the-word" element={<WearTheWordPage />} />
+                    <Route path="drop-alerts" element={<DropAlertsPage />} />
+                    <Route path="contact" element={<ContactPage />} />
                   </Route>}
 
               <Route path="admin/login" element={<Login />} />
@@ -79,7 +86,7 @@ export default function App() {
                 <Route path="website" element={<SiteSettings />} />
                 <Route path="countdowns" element={<Countdowns />} />
                 <Route path="tithe" element={<Tithe />} />
-            <Route path="community" element={<Community />} />
+                <Route path="community" element={<Community />} />
                 <Route path="customers" element={<Customers />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
