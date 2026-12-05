@@ -182,6 +182,24 @@ await asAnon();
 await expectError(`select * from public.tithe_payments`, 'anon cannot see tithe records');
 await asUser(OWNER);
 
+console.log('\n== Community: customer wall + drop alerts ==');
+await db.query(`insert into customer_photos (image_path, name, caption) values ('wall/a.jpg', 'Kasun', 'Sunday fit'), ('wall/b.jpg', 'Hidden', null)`);
+await db.query(`update customer_photos set is_published = false where name = 'Hidden'`);
+await asAnon();
+const cw = (await db.query(`select get_showroom_catalog() as c`)).rows[0].c;
+ok(cw.wall.length === 1 && cw.wall[0].name === 'Kasun', 'website shows only published wall photos');
+await expectError(`select * from public.customer_photos`, 'anon cannot read the wall table directly');
+await expectError(`insert into public.customer_photos (image_path) values ('x.jpg')`, 'anon cannot add wall photos');
+await db.query(`select join_drop_alerts('Nimal', '077 627 1143')`);
+await db.query(`select join_drop_alerts('', '+94 77 627 1143')`);
+await db.query(`select join_drop_alerts('Ama', '0711234567', 'countdown')`);
+await expectError(`select join_drop_alerts('x', '123')`, 'drop alerts reject a short number');
+await expectError(`select * from public.drop_alerts`, 'anon cannot read the drop alert list');
+await asUser(OWNER);
+const da = (await db.query(`select name, phone from drop_alerts order by phone`)).rows;
+ok(da.length === 2 && da[1].phone === '94776271143' && da[1].name === 'Nimal', 'numbers cleaned to 94…, repeats merged, name kept');
+await db.query(`delete from drop_alerts`);
+
 console.log('\n== From stock or to order (pre-orders) ==');
 await db.query(`insert into inventory_movements (product_id,size,color,movement_type,quantity) values ($1,'S','Black','addition',2)`, [p1]);
 const stockS = async () => Number((await db.query(`select quantity from stock_levels where product_id=$1 and size='S'`, [p1])).rows[0]?.quantity ?? 0);

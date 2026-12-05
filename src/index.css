@@ -172,3 +172,10 @@ body { @apply bg-ivory text-ink font-sans antialiased; -webkit-tap-highlight-col
   .xmas-draw { stroke-dashoffset: 0; animation: none; }
   .xmas-fill, .xmas-draw-late, .xmas-ornament, .xmas-star { opacity: 1; animation: none; }
 }
+
+/* ===== Community: Wear the Word wall + sign-up ===== */
+.wall-zoom { animation: wall-zoom .35s cubic-bezier(.2,.9,.3,1.2) both; }
+@keyframes wall-zoom { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+.wall-card { transition: transform .5s ease, box-shadow .5s ease; }
+.wall-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -18px rgba(201,162,74,.45); }
+@media (prefers-reduced-motion: reduce) { .wall-zoom { animation: none; } .wall-card:hover { transform: none; } }

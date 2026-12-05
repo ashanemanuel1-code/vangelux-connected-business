@@ -82,7 +82,7 @@ export interface PublicCollection {
 export interface PublicSizeChart { id: string; name: string; image_path: string; notes: string | null }
 export interface PublicLaunch { id: string; title: string; subtitle: string | null; image_path: string | null; launch_at: string; button_label: string | null; link_url: string | null; ended_text: string | null; show_banner: boolean }
 export interface Launch extends PublicLaunch { is_active: boolean; created_at: string }
-export interface PublicCatalog { version: number; collections: PublicCollection[]; products: PublicProduct[]; size_charts?: PublicSizeChart[]; site?: Record<string, string>; launches?: PublicLaunch[] }
+export interface PublicCatalog { version: number; collections: PublicCollection[]; products: PublicProduct[]; size_charts?: PublicSizeChart[]; site?: Record<string, string>; launches?: PublicLaunch[]; wall?: PublicWallPhoto[] }
 export interface SizeChart { id: string; name: string; image_path: string | null; notes: string | null; is_published: boolean; sort_order: number; created_at: string }
 
 export const PRODUCT_STATUSES: ProductStatus[] = ['draft', 'published', 'archived'];
@@ -92,3 +92,7 @@ export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'card', 'online', 'cod'
 export const PAYMENT_STATUSES = ['unpaid', 'partial', 'paid', 'refunded'];
 export const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'completed', 'cancelled', 'returned'];
 export const MOVEMENT_TYPES = ['initial', 'addition', 'return', 'damaged', 'adjustment'] as const;
+
+export interface PublicWallPhoto { id: string; image_path: string; name: string | null; caption: string | null; instagram: string | null; product_id: string | null; product_name: string | null }
+export interface CustomerPhoto { id: string; image_path: string; name: string | null; caption: string | null; instagram: string | null; product_id: string | null; is_published: boolean; sort_order: number; created_at: string }
+export interface DropAlert { id: string; name: string | null; phone: string; source: string | null; created_at: string }

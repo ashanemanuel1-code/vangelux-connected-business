@@ -7,6 +7,7 @@ import { asset, whatsappLink, useSite } from '../lib/brand';
 import { label } from '../lib/format';
 import { Words, TypeLine, useParallax, delay, verseOfTheDay } from './motion';
 import { HeroLaunches } from './Launches';
+import { WearTheWord, DropAlertsSignup, VerseShareButton } from './Community';
 import { ChristmasGreeting, ChristmasLights, ChristmasTree, SantaSleigh, isChristmasSeason } from './Christmas';
 
 export default function ShowroomHome() {
@@ -86,6 +87,7 @@ export default function ShowroomHome() {
           <p data-reveal className="font-display text-[11px] tracking-[0.45em] text-gold">VERSE OF THE DAY</p>
           <p data-reveal style={delay(150)} className="mt-6 font-display text-xl leading-relaxed tracking-wide text-ivory sm:text-2xl">“{verse}”</p>
           <p data-reveal style={delay(300)} className="mt-5 text-xs tracking-[0.3em] text-neutral-400">{verseRef.toUpperCase()} · KJV</p>
+          <div data-reveal style={delay(450)}><VerseShareButton verse={verse} verseRef={verseRef} /></div>
         </div>
       </section>
 
@@ -145,6 +147,11 @@ export default function ShowroomHome() {
             )}
         </div>
       </section>
+      {/* WEAR THE WORD (Admin → Community) */}
+      <WearTheWord photos={catalog?.wall ?? []} />
+
+      {/* DROP ALERTS */}
+      <DropAlertsSignup />
     </main>
   );
 }

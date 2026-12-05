@@ -27,6 +27,7 @@ const SizeCharts = lazyPage(() => import('./admin/SizeCharts'));
 const SiteSettings = lazyPage(() => import('./admin/SiteSettings'));
 const Countdowns = lazyPage(() => import('./admin/Countdowns'));
 const Tithe = lazyPage(() => import('./admin/Tithe'));
+const Community = lazyPage(() => import('./admin/Community'));
 const Customers = lazyPage(() => import('./admin/Customers'));
 const Settings = lazyPage(() => import('./admin/Settings'));
 
@@ -78,6 +79,7 @@ export default function App() {
                 <Route path="website" element={<SiteSettings />} />
                 <Route path="countdowns" element={<Countdowns />} />
                 <Route path="tithe" element={<Tithe />} />
+            <Route path="community" element={<Community />} />
                 <Route path="customers" element={<Customers />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
