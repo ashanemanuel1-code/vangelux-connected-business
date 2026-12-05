@@ -214,3 +214,14 @@ button:hover .burger i:nth-child(2) { width: 100%; }
 .chat-glow { animation: chat-glow 3.2s ease-in-out infinite; }
 @keyframes chat-glow { 0%, 100% { box-shadow: 0 10px 25px -5px rgba(0,0,0,.6), 0 0 0 0 rgba(201,162,74,.35); } 50% { box-shadow: 0 10px 25px -5px rgba(0,0,0,.6), 0 0 0 8px rgba(201,162,74,0); } }
 @media (prefers-reduced-motion: reduce) { .chat-panel, .chat-in, .chat-glow { animation: none; } .chat-dot { animation: none; opacity: .7; } }
+
+/* ===== Wear the Word photo viewer ===== */
+.wall-viewer { animation: wv-in .35s ease both; }
+@keyframes wv-in { from { opacity: 0; } to { opacity: 1; } }
+.wall-photo { animation: wv-photo .55s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes wv-photo { from { opacity: 0; transform: scale(.94) translateY(10px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+.wall-info { animation: wv-info .6s cubic-bezier(.2,.8,.2,1) .12s both; }
+@keyframes wv-info { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.wall-ambient { animation: wv-amb 1.2s ease both; }
+@keyframes wv-amb { from { opacity: 0; } to { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .wall-viewer, .wall-photo, .wall-info, .wall-ambient { animation: none; } }

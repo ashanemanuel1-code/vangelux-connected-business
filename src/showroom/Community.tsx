@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, X, Bell, Check, Loader2, Share2, UserPlus } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { WallViewer } from './WallViewer';
+import { Camera, Bell, Check, Loader2, Share2, UserPlus } from 'lucide-react';
 import { supabase } from '../lib/supabase';
-import { InstagramIcon as Instagram } from '../components/SocialIcons';
 import { mediaUrl } from '../lib/storage';
 import { whatsappLink, useSite } from '../lib/brand';
 import { downloadVcard } from '../lib/vcard';
@@ -29,16 +30,11 @@ export function WallGallery({ photos, limit, filters }: { photos: PublicWallPhot
   const products = [...new Set(photos.map((p) => p.product_name).filter(Boolean))] as string[];
   let list = only ? photos.filter((p) => p.product_name === only) : photos;
   if (limit) list = list.slice(0, limit);
-  const go = (d: number) => setOpen((i) => (i === null ? i : (i + d + list.length) % list.length));
 
-  useEffect(() => {
-    if (open === null) return;
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); };
-    window.addEventListener('keydown', k); document.body.style.overflow = 'hidden';
-    return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ''; };
-  });
-
-  const cur = open !== null ? list[open] : null;
+  // a shared link (…/wear-the-word?photo=…) opens that photo straight away
+  const [params] = useSearchParams();
+  const linked = filters ? params.get('photo') : null;
+  useEffect(() => { if (!linked) return; const i = list.findIndex((p) => p.id === linked); if (i >= 0) setOpen(i); }, [linked, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       {filters && products.length > 0 && (
@@ -62,31 +58,7 @@ export function WallGallery({ photos, limit, filters }: { photos: PublicWallPhot
         ))}
       </div>
 
-      {cur && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onClick={() => setOpen(null)} role="dialog" aria-modal>
-          <button className="absolute right-4 top-4 rounded-full p-2 text-ivory hover:text-gold" aria-label="Close"><X className="h-6 w-6" /></button>
-          {list.length > 1 && <>
-            <button onClick={(e) => { e.stopPropagation(); go(-1); }} className="absolute left-2 rounded-full bg-black/50 p-2 text-ivory hover:text-gold sm:left-6" aria-label="Previous"><ChevronLeft className="h-7 w-7" /></button>
-            <button onClick={(e) => { e.stopPropagation(); go(1); }} className="absolute right-2 rounded-full bg-black/50 p-2 text-ivory hover:text-gold sm:right-6" aria-label="Next"><ChevronRight className="h-7 w-7" /></button>
-          </>}
-          <figure key={open} className="wall-zoom max-w-3xl" onClick={(e) => e.stopPropagation()}>
-            <img src={mediaUrl(cur.image_path)} alt="" className="max-h-[78vh] w-auto rounded-md object-contain ring-1 ring-gold/30" />
-            <figcaption className="mt-3 text-center">
-              {cur.caption && <p className="text-sm italic text-ivory">“{cur.caption}”</p>}
-              <p className="mt-1 font-display text-xs tracking-[0.25em] text-gold">
-                {(cur.name || 'VANGELUX FAMILY').toUpperCase()}
-                {cur.product_name && <span className="text-neutral-400"> · {cur.product_name}</span>}
-              </p>
-              {cur.instagram && (
-                <a href={`https://instagram.com/${cur.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-neutral-400 hover:text-gold">
-                  <Instagram className="h-3.5 w-3.5" /> @{cur.instagram.replace(/^@/, '')}
-                </a>
-              )}
-              <p className="mt-2 text-[10px] tracking-[0.3em] text-neutral-600">{(open ?? 0) + 1} / {list.length}</p>
-            </figcaption>
-          </figure>
-        </div>
-      )}
+      {open !== null && list[open] && <WallViewer list={list} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
     </>
   );
 }
