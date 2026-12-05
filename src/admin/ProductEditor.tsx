@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { isNativeApp } from '../lib/native';
 import {
-  ArrowLeft, Camera, ImagePlus, Star, Trash2, RefreshCw, Loader2, X, Eye, Archive, Lock, Save,
+  ArrowLeft, Camera, ImagePlus, Star, Trash2, RefreshCw, Loader2, Eye, Archive, Lock, Save,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { uploadMedia, mediaUrl, deleteMedia } from '../lib/storage';
@@ -10,6 +10,7 @@ import { money, num, round2, effectivePrice } from '../lib/format';
 import type { ImageKind, Product, ProductStatus, StockLevel } from '../lib/types';
 import { useLookups } from './useAdminData';
 import { Badge, Button, Card, Field, Spinner, useToast, errMsg, confirmDialog } from '../components/ui';
+import { TagInput } from '../components/TagInput';
 
 interface EditImage { id?: string; storage_path: string; kind: ImageKind; is_main: boolean; sort_order: number; uploading?: boolean; previewUrl?: string; key: string; color?: string | null }
 
@@ -39,8 +40,19 @@ export default function ProductEditor() {
   const [removedPaths, setRemovedPaths] = useState<string[]>([]);
   const [removedIds, setRemovedIds] = useState<string[]>([]);
   const [stock, setStock] = useState<StockLevel[]>([]);
-  const [newColor, setNewColor] = useState('');
-  const [customSize, setCustomSize] = useState('');
+  const [usedColors, setUsedColors] = useState<string[]>([]);
+  useEffect(() => {
+    supabase.from('products').select('colors').then(({ data }) => {
+      const count = new Map<string, number>();
+      for (const r of (data ?? []) as { colors: string[] | null }[]) for (const c of r.colors ?? []) count.set(c, (count.get(c) ?? 0) + 1);
+      setUsedColors([...count.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c));
+    });
+  }, []);
+  const colorSuggestions = useMemo(() => {
+    const out: string[] = [];
+    for (const c of ['Black', 'White', 'Ivory', ...usedColors]) if (!out.some((o) => o.toLowerCase() === c.toLowerCase())) out.push(c);
+    return out.slice(0, 10);
+  }, [usedColors]);
   const [newTag, setNewTag] = useState('');
 
   useEffect(() => {
@@ -342,27 +354,17 @@ export default function ProductEditor() {
                 </div>
               </div>
             ))}
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {f.sizes.filter((s) => !sizeGroups.some((g) => g.items.includes(s))).map((s) => (
-                <span key={s} className="flex items-center gap-1 rounded-full bg-ink px-3 py-1 text-xs text-ivory">{s}<button onClick={() => toggleSize(s)}><X className="h-3 w-3" /></button></span>
-              ))}
-              <input className="field w-40 py-1.5 text-xs" placeholder="Custom size…" value={customSize} onChange={(e) => setCustomSize(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && customSize.trim()) { e.preventDefault(); set('sizes', [...f.sizes, customSize.trim()]); setCustomSize(''); } }} />
+            <div className="mt-2">
+              <p className="mb-1 text-[11px] text-neutral-400">Other sizes</p>
+              <TagInput value={f.sizes.filter((s) => !sizeGroups.some((g) => g.items.includes(s)))}
+                onChange={(custom) => set('sizes', [...f.sizes.filter((s) => sizeGroups.some((g) => g.items.includes(s))), ...custom])}
+                placeholder="e.g. 4XL, Free size" />
             </div>
           </div>
 
           <div>
             <p className="field-label">Colours</p>
-            <div className="flex flex-wrap items-center gap-1.5">
-              {f.colors.map((c) => (
-                <span key={c} className="flex items-center gap-1 rounded-full border border-neutral-300 bg-white px-3 py-1 text-xs">{c}<button onClick={() => set('colors', f.colors.filter((x) => x !== c))}><X className="h-3 w-3" /></button></span>
-              ))}
-              {['Black', 'White', 'Ivory'].filter((c) => !f.colors.includes(c)).map((c) => (
-                <button key={c} type="button" onClick={() => set('colors', [...f.colors, c])} className="rounded-full border border-dashed border-neutral-300 px-3 py-1 text-xs text-neutral-500 hover:border-gold">+ {c}</button>
-              ))}
-              <input className="field w-36 py-1.5 text-xs" placeholder="Add colour…" value={newColor} onChange={(e) => setNewColor(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter' && newColor.trim()) { e.preventDefault(); if (!f.colors.includes(newColor.trim())) set('colors', [...f.colors, newColor.trim()]); setNewColor(''); } }} />
-            </div>
+            <TagInput value={f.colors} onChange={(v) => set('colors', v)} suggestions={colorSuggestions} swatches placeholder="Type a colour, e.g. Navy" />
           </div>
 
           <div>
