@@ -229,3 +229,14 @@ button:hover .burger i:nth-child(2) { width: 100%; }
 /* size guide pop-up */
 .size-guide { animation: wv-in .25s ease both; }
 .size-guide > div { animation: wv-info .4s cubic-bezier(.2,.8,.2,1) both; }
+
+/* ===== Phones: never wider than the screen =====
+   Long words or links in product names / descriptions used to stretch the page, so phones zoomed out
+   ("desktop view"). Text now wraps, grid items may shrink, and nothing can widen the page. */
+html, body { overflow-x: clip; }
+h1, h2, h3, h4, p, li, figcaption, blockquote, td, dd, dt { overflow-wrap: anywhere; }
+.grid > * { min-width: 0; }
+/* iPhones zoom in when a text box is smaller than 16px — keep them 16px on phones */
+@media (max-width: 639px) {
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+}
