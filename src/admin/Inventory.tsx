@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Boxes, AlertTriangle, Plus, Download, SlidersHorizontal } from 'lucide-react';
+import { Boxes, AlertTriangle, Plus, Download, SlidersHorizontal, ClipboardCheck, Undo2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fmtDate, label, num } from '../lib/format';
 import { exportRows } from '../lib/excel';
 import { useLiveRefresh } from '../lib/useRealtime';
 import { MOVEMENT_TYPES, type InventoryMovement, type StockLevel } from '../lib/types';
-import { Badge, Button, Card, Empty, Field, Modal, PageHeader, Spinner, useToast, errMsg } from '../components/ui';
+import { Badge, Button, Card, Empty, Field, Modal, PageHeader, Spinner, useToast, errMsg, confirmDialog } from '../components/ui';
 
 type P = { id: string; name: string; sku: string; sizes: string[]; colors: string[]; is_concept: boolean; low_stock_threshold: number; status: string };
 
@@ -59,6 +59,57 @@ export default function Inventory() {
 
   const fp = products.find((p) => p.id === form?.product_id);
   const bp = products.find((p) => p.id === bulk?.product_id);
+
+  // ---------- Correct stock count: type the real number (0 allowed), the app records the difference ----------
+  const [count, setCount] = useState<{ product_id: string; qty: Record<string, string>; note: string } | null>(null);
+  const nowQty = (pid: string, size: string, color: string) => stock.find((s) => s.product_id === pid && s.size === size && s.color === color)?.quantity ?? 0;
+  /** Every size/colour of the design, plus any old size/colour that still has stock recorded. */
+  const countCells = (pid: string) => {
+    const p = products.find((x) => x.id === pid);
+    const cells = combos(p);
+    for (const st of stock.filter((x) => x.product_id === pid))
+      if (!cells.some((c) => c.size === st.size && c.color === st.color)) cells.push({ size: st.size, color: st.color, key: `${st.size}|${st.color}` });
+    return cells;
+  };
+  function openCount(pid = productFilter || physical[0]?.id || '') {
+    const qty: Record<string, string> = {};
+    for (const c of countCells(pid)) qty[c.key] = String(nowQty(pid, c.size, c.color));
+    setCount({ product_id: pid, qty, note: '' });
+  }
+  async function saveCount() {
+    if (!count) return;
+    const rows: { product_id: string; size: string; color: string; movement_type: string; quantity: number; note: string }[] = [];
+    for (const c of countCells(count.product_id)) {
+      const raw = (count.qty[c.key] ?? '').trim();
+      if (raw === '') continue;
+      const target = Number(raw);
+      if (!Number.isInteger(target) || target < 0) return toast('error', `Enter a whole number (0 or more) for ${[c.size || 'One size', c.color].filter(Boolean).join(' · ')}`);
+      const was = nowQty(count.product_id, c.size, c.color);
+      if (target !== was) rows.push({ product_id: count.product_id, size: c.size, color: c.color, movement_type: 'adjustment', quantity: target - was,
+        note: `Stock count correction (was ${was}, now ${target})${count.note.trim() ? ` — ${count.note.trim()}` : ''}` });
+    }
+    if (!rows.length) { setCount(null); return toast('ok', 'No changes — the counts already match'); }
+    setSaving(true);
+    const { error } = await supabase.from('inventory_movements').insert(rows);
+    setSaving(false);
+    if (error) return toast('error', errMsg(error));
+    toast('ok', `Stock corrected (${rows.length} size${rows.length > 1 ? 's' : ''} changed)`); setCount(null); load();
+  }
+
+  // ---------- Undo a mistaken entry (adds the opposite, so history stays clear) ----------
+  const UNDO = (id: string) => `[undo:${id}]`;
+  const isUndone = (id: string) => moves.some((m) => (m.note ?? '').includes(UNDO(id)));
+  const canUndo = (m: InventoryMovement) => m.movement_type !== 'sale' && !m.sale_item_id && !(m.note ?? '').includes('[undo:') && !isUndone(m.id);
+  const cleanNote = (n?: string | null) => (n ?? '').replace(/\s*\[undo:[^\]]+\]/g, '');
+  async function undo(m: InventoryMovement) {
+    const where = [m.size, m.color].filter(Boolean).join(' · ');
+    if (!confirmDialog(`Undo “${label(m.movement_type)} ${m.quantity > 0 ? '+' : ''}${m.quantity}” for ${pName(m.product_id)}${where ? ` (${where})` : ''}?`)) return;
+    const { error } = await supabase.from('inventory_movements').insert({ product_id: m.product_id, size: m.size, color: m.color, movement_type: 'adjustment', quantity: -m.quantity,
+      note: `Undo of ${label(m.movement_type).toLowerCase()} ${m.quantity > 0 ? '+' : ''}${m.quantity} from ${fmtDate(m.created_at)} ${UNDO(m.id)}` });
+    if (error) return toast('error', errMsg(error));
+    toast('ok', 'Undone'); load();
+  }
+  const cp = products.find((p) => p.id === count?.product_id);
   const combos = (p?: P) => (p ? (p.sizes.length ? p.sizes : ['']).flatMap((sz) => (p.colors.length ? p.colors : ['']).map((c) => ({ size: sz, color: c, key: `${sz}|${c}` }))) : []);
 
   async function saveBulk() {
@@ -81,6 +132,7 @@ export default function Inventory() {
         actions={<>
           <Button variant="outline" onClick={() => exportRows(stock.map((s) => ({ Product: pName(s.product_id), Size: s.size, Colour: s.color, Quantity: s.quantity })), 'vangelux-stock.xlsx', 'Stock')}><Download className="h-4 w-4" /> Export</Button>
           <Button variant="outline" onClick={() => openForm()} disabled={!physical.length}><SlidersHorizontal className="h-4 w-4" /> Adjust</Button>
+          <Button variant="outline" onClick={() => openCount()} disabled={!physical.length}><ClipboardCheck className="h-4 w-4" /> Correct stock</Button>
           <Button variant="gold" onClick={() => setBulk({ product_id: productFilter || physical[0]?.id || '', qty: {}, note: '' })} disabled={!physical.length}><Plus className="h-4 w-4" /> Add stock</Button></>} />
 
       {low.length > 0 && (
@@ -114,6 +166,7 @@ export default function Inventory() {
                 )}
                 <div className="mt-3 flex gap-4 text-sm font-semibold text-gold-dark">
                   <button onClick={() => setBulk({ product_id: p.id, qty: {}, note: '' })}>+ Add stock</button>
+                  <button onClick={() => openCount(p.id)}>Correct count</button>
                   <button onClick={() => openForm(p.id)}>Adjust</button>
                 </div>
               </Card>
@@ -125,10 +178,11 @@ export default function Inventory() {
       <h2 className="mb-2 mt-8 font-display text-lg">Recent movements</h2>
       <Card className="overflow-x-auto p-0 sm:p-0">
         <table className="w-full min-w-[640px] text-sm">
-          <thead className="bg-neutral-50 text-left text-xs uppercase text-neutral-500"><tr><th className="p-3">Date</th><th>Product</th><th>Size / colour</th><th>Type</th><th className="text-right">Qty</th><th className="p-3">Note</th></tr></thead>
+          <thead className="bg-neutral-50 text-left text-xs uppercase text-neutral-500"><tr><th className="p-3">Date</th><th>Product</th><th>Size / colour</th><th>Type</th><th className="text-right">Qty</th><th className="p-3">Note</th><th /></tr></thead>
           <tbody>{moves.filter((m) => !productFilter || m.product_id === productFilter).map((m) => (
             <tr key={m.id} className="border-t border-neutral-100"><td className="p-3">{fmtDate(m.created_at)}</td><td>{pName(m.product_id)}</td><td>{[m.size, m.color].filter(Boolean).join(' · ') || '—'}</td>
-              <td><Badge>{label(m.movement_type)}</Badge></td><td className={`text-right font-semibold ${m.quantity < 0 ? 'text-red-700' : 'text-emerald-700'}`}>{m.quantity > 0 ? '+' : ''}{m.quantity}</td><td className="p-3 text-neutral-500">{m.note}</td></tr>
+              <td><Badge>{label(m.movement_type)}</Badge></td><td className={`text-right font-semibold ${m.quantity < 0 ? 'text-red-700' : 'text-emerald-700'}`}>{m.quantity > 0 ? '+' : ''}{m.quantity}</td><td className="p-3 text-neutral-500">{cleanNote(m.note)}{isUndone(m.id) && <span className="ml-1 rounded bg-neutral-100 px-1.5 text-[10px] uppercase text-neutral-500">undone</span>}</td>
+              <td className="pr-3 text-right">{canUndo(m) && <button onClick={() => undo(m)} className="inline-flex items-center gap-1 text-xs font-semibold text-gold-dark"><Undo2 className="h-3.5 w-3.5" /> Undo</button>}</td></tr>
           ))}</tbody>
         </table>
       </Card>
@@ -156,6 +210,37 @@ export default function Inventory() {
             {bp && !bp.sizes.length && !bp.colors.length && <p className="mt-2 text-xs text-neutral-500">Tip: add sizes and colours to this design in Products to record stock per size.</p>}
           </div>
           <Field label="Note (optional)"><input className="field" value={bulk.note} onChange={(e) => setBulk({ ...bulk, note: e.target.value })} placeholder="e.g. Stock in hand, Batch 2 from printer" /></Field>
+        </div>}
+      </Modal>
+
+      <Modal open={!!count} onClose={() => setCount(null)} title="Correct stock count"
+        footer={<><Button variant="ghost" onClick={() => setCount(null)}>Cancel</Button><Button variant="gold" loading={saving} onClick={saveCount}>Save counts</Button></>}>
+        {count && <div className="space-y-3">
+          <p className="rounded-xl bg-neutral-50 p-3 text-sm text-neutral-600">Type how many you <b>really have now</b> for each size and colour — <b>0 if none</b>. The app records the difference as a correction, so your history stays clear.</p>
+          <Field label="Design"><select className="field" value={count.product_id} onChange={(e) => openCount(e.target.value)}>
+            {physical.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}</select></Field>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {countCells(count.product_id).map((c) => {
+              const was = nowQty(count.product_id, c.size, c.color);
+              const v = count.qty[c.key] ?? '';
+              const changed = v.trim() !== '' && Number(v) !== was;
+              return (
+                <label key={c.key} className={`rounded-xl border p-2 text-sm transition ${changed ? 'border-gold bg-gold/5' : 'border-neutral-200'}`}>
+                  <span className="block font-medium">{[c.size || 'One size', c.color].filter(Boolean).join(' · ')}</span>
+                  <span className="block text-[11px] text-neutral-500">recorded {was}{changed && <b className={Number(v) > was ? 'text-emerald-700' : 'text-red-700'}> → {v} ({Number(v) - was > 0 ? '+' : ''}{Number(v) - was})</b>}</span>
+                  <div className="mt-1 flex items-center gap-1">
+                    <input type="number" min={0} inputMode="numeric" className="field py-1.5" value={v} onFocus={(e) => e.target.select()}
+                      onChange={(e) => setCount({ ...count, qty: { ...count.qty, [c.key]: e.target.value } })} />
+                    {Number(v) !== 0 && <button type="button" onClick={() => setCount({ ...count, qty: { ...count.qty, [c.key]: '0' } })} className="shrink-0 rounded-lg border border-neutral-200 px-2 py-1.5 text-xs text-neutral-600 hover:border-red-300 hover:text-red-700">0</button>}
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+          {cp && countCells(cp.id).length > 1 && (
+            <button type="button" className="text-xs font-semibold text-red-700" onClick={() => setCount({ ...count, qty: Object.fromEntries(Object.keys(count.qty).map((k) => [k, '0'])) })}>Set all to 0</button>
+          )}
+          <Field label="Reason (optional)"><input className="field" value={count.note} onChange={(e) => setCount({ ...count, note: e.target.value })} placeholder="e.g. Added by mistake, stock count on 5 Dec" /></Field>
         </div>}
       </Modal>
 
