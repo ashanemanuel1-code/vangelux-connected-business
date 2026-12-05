@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useCatalog } from './useCatalog';
 import { X, Ruler } from 'lucide-react';
 import { mediaUrl } from '../lib/storage';
@@ -14,8 +15,8 @@ export function SizeGuide({ charts, open, onClose, title = 'Size guide' }: { cha
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [open, onClose]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-6" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+  return createPortal(
+    <div className="size-guide fixed inset-0 z-[95] flex items-end justify-center bg-black/80 p-0 sm:items-center sm:p-6" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
       <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-2xl border border-gold/30 bg-ink text-ivory sm:rounded-2xl" onClick={(e) => e.stopPropagation()}>
         <div className="sticky top-0 flex items-center justify-between border-b border-white/10 bg-ink/95 px-5 py-4 backdrop-blur">
           <p className="flex items-center gap-2 font-display text-sm tracking-[0.25em] text-gold"><Ruler className="h-4 w-4" /> {title.toUpperCase()}</p>
@@ -34,7 +35,8 @@ export function SizeGuide({ charts, open, onClose, title = 'Size guide' }: { cha
           <p className="text-center text-xs text-neutral-500">Tap a chart to open it full size. Not sure? Ask us on WhatsApp — we'll help you pick.</p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

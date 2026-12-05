@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, X, ZoomIn, Shirt } from 'lucide-react';
 import { mediaUrl } from '../lib/storage';
 
@@ -81,8 +82,8 @@ function ZoomView({ images, start, alt, onClose, onChange }: { images: Img[]; st
     if (z) requestAnimationFrame(() => { el.scrollLeft = fx * el.scrollWidth - r.width / 2; el.scrollTop = fy * el.scrollHeight - r.height / 2; });
   }
 
-  return (
-    <div className="fixed inset-0 z-[70] bg-black/95 page-in" role="dialog" aria-modal="true" aria-label="Photo viewer" style={{ animationDuration: '.3s' }}>
+  return createPortal(
+    <div className="fixed inset-0 z-[95] bg-black page-in" role="dialog" aria-modal="true" aria-label="Photo viewer" style={{ animationDuration: '.3s' }}>
       <div ref={box} className={`no-scrollbar h-full w-full ${zoomed ? 'cursor-grab overflow-auto' : 'flex items-center justify-center overflow-hidden'}`}
         onMouseDown={(e) => { if (!zoomed || !box.current) return; drag.current = { x: e.clientX, y: e.clientY, sl: box.current.scrollLeft, st: box.current.scrollTop, moved: false }; }}
         onMouseMove={(e) => { const d = drag.current; if (!d || !box.current) return; if (Math.abs(e.clientX - d.x) + Math.abs(e.clientY - d.y) > 4) d.moved = true; box.current.scrollLeft = d.sl - (e.clientX - d.x); box.current.scrollTop = d.st - (e.clientY - d.y); }}
@@ -100,6 +101,7 @@ function ZoomView({ images, start, alt, onClose, onChange }: { images: Img[]; st
         <button onClick={() => step(1)} aria-label="Next" className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-black/60 p-2 text-ivory hover:text-gold"><ChevronRight className="h-6 w-6" /></button>
       </>}
       <p className="pointer-events-none absolute inset-x-0 bottom-5 text-center text-[11px] tracking-[0.2em] text-neutral-400">{zoomed ? 'DRAG TO LOOK AROUND · TAP TO ZOOM OUT' : `TAP TO ZOOM · ${i + 1} / ${images.length}`}</p>
-    </div>
+    </div>,
+    document.body,
   );
 }
