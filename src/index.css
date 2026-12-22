@@ -240,3 +240,8 @@ h1, h2, h3, h4, p, li, figcaption, blockquote, td, dd, dt { overflow-wrap: anywh
 @media (max-width: 639px) {
   input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
 }
+
+/* voucher scanner line */
+.scan-line { animation: scan-line 2.2s ease-in-out infinite alternate; }
+@keyframes scan-line { from { top: 19%; } to { top: 81%; } }
+.voucher-in, .card-preview img { animation: wv-photo .6s cubic-bezier(.2,.9,.25,1) both; }

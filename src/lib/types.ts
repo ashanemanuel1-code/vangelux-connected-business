@@ -99,3 +99,8 @@ export interface DropAlert { id: string; name: string | null; phone: string; sou
 export interface PublicFaq { id: string; question: string; phrases: string[]; answer: string; link_url: string | null }
 export interface BotAnswer extends PublicFaq { is_active: boolean; created_at: string; updated_at: string }
 export interface BotQuestion { id: string; question: string; times_asked: number; first_asked_at: string; last_asked_at: string; status: 'open' | 'answered' | 'ignored'; answer_id: string | null }
+export interface GiftVoucher { id: string; code: string; amount: number; balance: number; recipient_name: string | null; from_name: string | null; message: string | null;
+  buyer_name: string | null; buyer_phone: string | null; price_paid: number; theme: 'christmas' | 'classic' | 'ivory'; status: 'active' | 'void'; expires_on: string | null; note: string | null; created_at: string }
+export interface VoucherRedemption { id: string; voucher_id: string; amount: number; sale_id: string | null; note: string | null; created_at: string }
+export interface VoucherCheck { found: boolean; busy?: boolean; code?: string; amount?: number; balance?: number; status?: 'active' | 'used' | 'expired' | 'void'; expires_on?: string | null;
+  recipient_name?: string | null; from_name?: string | null; message?: string | null; theme?: string }

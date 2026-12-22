@@ -114,6 +114,8 @@ export const PAGES = [
   { to: '/story', title: 'Our story', text: 'Why VANGELUX exists' },
   { to: '/wear-the-word', title: 'Wear the Word', text: 'Our people. His message.' },
   { to: '/drop-alerts', title: 'Drop alerts', text: 'New drops on your WhatsApp' },
+  { to: '/voucher', title: 'Gift vouchers', text: 'Give the gift of VANGELUX' },
+  ...(isChristmasSeason() ? [{ to: '/christmas-card', title: 'Christmas card 🎄', text: 'Make & share a free card' }] : []),
   { to: '/contact', title: 'Contact', text: 'WhatsApp, email & socials' },
 ];
 const TOP = PAGES.filter((p) => ['/collections', '/shop', '/story', '/wear-the-word', '/contact'].includes(p.to));

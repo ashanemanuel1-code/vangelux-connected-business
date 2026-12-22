@@ -44,7 +44,7 @@ export async function makeVerseImage(verse: string, ref: string, handle: string)
   return new Promise((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('Could not create the picture'))), 'image/png'));
 }
 
-function wrap(g: CanvasRenderingContext2D, text: string, max: number) {
+export function wrap(g: CanvasRenderingContext2D, text: string, max: number) {
   const out: string[] = []; let line = '';
   for (const w of text.split(/\s+/)) {
     const t = line ? `${line} ${w}` : w;
@@ -55,7 +55,7 @@ function wrap(g: CanvasRenderingContext2D, text: string, max: number) {
 }
 
 /** Letter-spaced text (canvas has no letter-spacing everywhere yet). */
-function spaced(g: CanvasRenderingContext2D, text: string, cx: number, y: number, gap: number) {
+export function spaced(g: CanvasRenderingContext2D, text: string, cx: number, y: number, gap: number) {
   const chars = [...text]; const widths = chars.map((ch) => g.measureText(ch).width);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (chars.length - 1);
   let x = cx - total / 2; const align = g.textAlign; g.textAlign = 'left';

@@ -73,6 +73,25 @@ export default function ShowroomHome() {
         </div>
       </section>
 
+      {/* CHRISTMAS: card maker + gift vouchers (1 Dec – 6 Jan) */}
+      {xmas && (
+        <section className="relative overflow-hidden border-t border-gold/15">
+          <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse at 20% 50%, rgba(158,42,43,0.18), transparent 55%), radial-gradient(ellipse at 85% 40%, rgba(201,162,74,0.14), transparent 50%)' }} aria-hidden />
+          <div className="relative mx-auto grid max-w-7xl gap-4 px-5 py-16 sm:grid-cols-2">
+            <Link to="/christmas-card" data-reveal className="group flex items-center gap-5 rounded-xl border border-gold/25 bg-black/40 p-6 transition hover:border-gold">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold/40 text-2xl">🎄</span>
+              <span className="flex-1"><span className="block font-display text-[10px] tracking-[0.35em] text-gold">FREE</span><span className="mt-1 block font-display text-xl tracking-wide">Make a Christmas card</span><span className="mt-1 block text-sm text-neutral-400">Add a name, a message and a verse — share it on WhatsApp.</span></span>
+              <ArrowRight className="h-5 w-5 text-gold transition group-hover:translate-x-1" />
+            </Link>
+            <Link to="/voucher" data-reveal style={delay(120)} className="group flex items-center gap-5 rounded-xl border border-gold/25 bg-black/40 p-6 transition hover:border-gold">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold/40 text-2xl">🎁</span>
+              <span className="flex-1"><span className="block font-display text-[10px] tracking-[0.35em] text-gold">LAST-MINUTE GIFT</span><span className="mt-1 block font-display text-xl tracking-wide">Gift vouchers</span><span className="mt-1 block text-sm text-neutral-400">They choose the design and size. Sent instantly on WhatsApp.</span></span>
+              <ArrowRight className="h-5 w-5 text-gold transition group-hover:translate-x-1" />
+            </Link>
+          </div>
+        </section>
+      )}
+
       {/* EXPLORE — one tap to each page */}
       <section className="mx-auto max-w-7xl px-5 py-20 sm:py-24">
         <SectionHead eyebrow="EXPLORE" title="Find your way around" />

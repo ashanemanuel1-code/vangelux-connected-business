@@ -63,6 +63,8 @@ const CONCEPTS: Record<string, RegExp> = {
   returns: /\b(return|returns|exchange|exchanges|refund|refunds|swap|wrong size|doesnt fit|change size)\b/,
   care: /\b(wash|washing|care|iron|ironing|shrink|shrinks|fade|fading|fabric|material|cotton|gsm|quality|thick|thickness|print)\b/,
   location: /\b(where (are|r) (you|u)|where is (your|the) (shop|store|place|office)|location|located|address|visit (you|your)|physical|showroom|pick ?up|collect (it|from)|branch|outlet)\b/,
+  voucher: /\b(gift ?(card|voucher|certificate)s?|vouchers?|balance on my)\b/,
+  xmascard: /\b(christmas card|greeting card|xmas card)\b/,
   kids: /\b(kids?|child|children|baby|toddler|boys?|girls?|years? old|yrs)\b/,
   bulk: /\b(bulk|wholesale|group|team|church order|youth|camp|custom|personali[sz]e|print my|own design|logo)\b/,
   contact: /\b(contact|whatsapp|phone|number|call|email|mail|instagram|insta|ig|facebook|fb|tiktok|social|reach you|message you|dm)\b/,
@@ -223,6 +225,14 @@ function answer(text: string, ctx: BotCtx, state: BotState): BotReply {
     return { text: faq.f.answer, faqId: faq.f.id, chips: defaultChips(ctx),
       links: faq.f.link_url ? [faq.f.link_url.startsWith('/') ? { label: 'Open', to: faq.f.link_url, kind: 'page' } : { label: 'Open link', href: faq.f.link_url, kind: 'link' }] : undefined };
   }
+
+  if (cs.has('voucher')) {
+    const code = /VGX-?[A-Z0-9]{4}-?[A-Z0-9]{4}/i.exec(text)?.[0];
+    if (code) return { text: `Here's where you can check voucher **${code.toUpperCase()}**:`, links: [{ label: 'Check my voucher', to: `/voucher/${code.toUpperCase()}`, kind: 'page' }] };
+    return { text: `Yes! We have **VANGELUX gift vouchers** — they choose their own design and size. We send a voucher with its own code, QR code and barcode straight to WhatsApp, and it can be used in full or in part.\n\nTo check a voucher's balance, scan its QR code or type the code on the voucher page.`,
+      links: [{ label: 'Gift vouchers', to: '/voucher', kind: 'page' }, waLink(ctx, "Hi VANGELUX! I'd like to buy a gift voucher.")] };
+  }
+  if (cs.has('xmascard')) return { text: `You can make a free VANGELUX Christmas card with a name, message and Bible verse — then share it on WhatsApp or your Story. 🎄`, links: [{ label: 'Make a Christmas card', to: '/christmas-card', kind: 'page' }] };
 
   // 2. Small talk
   if (cs.has('greet') && ut.length <= 3 && cs.size <= 2) {

@@ -8,6 +8,8 @@ import ShowroomLayout from './showroom/ShowroomLayout';
 import ShowroomHome from './showroom/ShowroomHome';
 import ProductPage from './showroom/ProductPage';
 import { CollectionsPage, ShopPage, StoryPage, WearTheWordPage, DropAlertsPage, ContactPage } from './showroom/Pages';
+const ChristmasCardPage = lazyPage(() => import('./showroom/GiftPages').then((m) => ({ default: m.ChristmasCardPage })));
+const VoucherPage = lazyPage(() => import('./showroom/GiftPages').then((m) => ({ default: m.VoucherPage })));
 import { isNativeApp } from './lib/native';
 
 // Admin code is split out so customers never download it.
@@ -30,6 +32,7 @@ const Countdowns = lazyPage(() => import('./admin/Countdowns'));
 const Tithe = lazyPage(() => import('./admin/Tithe'));
 const Community = lazyPage(() => import('./admin/Community'));
 const Chatbot = lazyPage(() => import('./admin/Chatbot'));
+const Vouchers = lazyPage(() => import('./admin/Vouchers'));
 const Customers = lazyPage(() => import('./admin/Customers'));
 const Settings = lazyPage(() => import('./admin/Settings'));
 
@@ -66,6 +69,9 @@ export default function App() {
                     <Route path="wear-the-word" element={<WearTheWordPage />} />
                     <Route path="drop-alerts" element={<DropAlertsPage />} />
                     <Route path="contact" element={<ContactPage />} />
+                    <Route path="christmas-card" element={<ChristmasCardPage />} />
+                    <Route path="voucher" element={<VoucherPage />} />
+                    <Route path="voucher/:code" element={<VoucherPage />} />
                   </Route>}
 
               <Route path="admin/login" element={<Login />} />
@@ -89,6 +95,7 @@ export default function App() {
                 <Route path="tithe" element={<Tithe />} />
                 <Route path="community" element={<Community />} />
                 <Route path="chatbot" element={<Chatbot />} />
+                <Route path="vouchers" element={<Vouchers />} />
                 <Route path="customers" element={<Customers />} />
                 <Route path="settings" element={<Settings />} />
               </Route>
