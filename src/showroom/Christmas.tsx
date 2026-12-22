@@ -10,12 +10,13 @@ export function isChristmasSeason(d = new Date()) {
 export function Snowfall({ count = 40 }: { count?: number }) {
   const flakes = useMemo(() => Array.from({ length: count }, (_, i) => {
     const r = (n: number) => { const x = Math.sin(i * 9301 + n * 49297) * 233280; return x - Math.floor(x); };
-    return { left: r(1) * 100, size: 2 + r(2) * 4, dur: 9 + r(3) * 12, delay: -r(4) * 20, drift: (r(5) - 0.5) * 80, op: 0.35 + r(6) * 0.5 };
+    const kind = r(7) < 0.1 ? 'gold' : r(7) < 0.17 ? 'blue' : '';
+    return { left: r(1) * 100, size: (kind ? 3 : 2) + r(2) * 4, dur: 9 + r(3) * 12, delay: -r(4) * 20, drift: (r(5) - 0.5) * 80, op: 0.35 + r(6) * 0.5, kind };
   }), [count]);
   return (
     <div className="xmas-snow pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden>
       {flakes.map((f, i) => (
-        <span key={i} className="xmas-flake" style={{ left: `${f.left}%`, width: f.size, height: f.size, opacity: f.op, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />
+        <span key={i} className={`xmas-flake ${f.kind ? `xmas-flake--${f.kind}` : ''}`} style={{ left: `${f.left}%`, width: f.size, height: f.size, opacity: f.op, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />
       ))}
     </div>
   );
@@ -25,10 +26,10 @@ export function Snowfall({ count = 40 }: { count?: number }) {
 export function ChristmasLights({ count = 24 }: { count?: number }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-16 z-10 h-10 sm:top-20" aria-hidden>
-      <svg className="absolute inset-x-0 top-0 h-6 w-full" preserveAspectRatio="none" viewBox="0 0 100 10"><path d="M0 1 Q 12.5 9 25 1 T 50 1 T 75 1 T 100 1" fill="none" stroke="rgba(201,162,74,0.35)" strokeWidth="0.3" /></svg>
+      <svg className="absolute inset-x-0 top-0 h-6 w-full" preserveAspectRatio="none" viewBox="0 0 100 10"><path d="M0 1 Q 12.5 9 25 1 T 50 1 T 75 1 T 100 1" fill="none" stroke="rgba(201,162,74,0.5)" strokeWidth="0.35" /></svg>
       {Array.from({ length: count }, (_, i) => {
         const x = (i + 0.5) / count; const y = Math.abs(Math.sin(x * Math.PI * 4)) * 14 + 4;
-        return <span key={i} className="xmas-bulb" style={{ left: `${x * 100}%`, top: y, animationDelay: `${(i % 6) * 0.35}s` }} />;
+        return <span key={i} className={`xmas-bulb xmas-bulb--${['gold', 'red', 'blue', 'ivory'][i % 4]}`} style={{ left: `${x * 100}%`, top: y, animationDelay: `${(i * 0.14).toFixed(2)}s` }} />;
       })}
     </div>
   );
@@ -38,7 +39,7 @@ export function ChristmasLights({ count = 24 }: { count?: number }) {
 export function ChristmasGreeting() {
   return (
     <div className="intro-rise mb-6 inline-flex flex-col items-center gap-1 lg:items-start" style={{ animationDelay: '150ms' }}>
-      <p className="xmas-greet font-display text-sm tracking-[0.35em] text-gold-light">✦ MERRY CHRISTMAS ✦</p>
+      <p className="font-display text-sm tracking-[0.35em]"><span className="xmas-star-red">✦</span> <span className="xmas-greet">MERRY CHRISTMAS</span> <span className="xmas-star-blue">✦</span></p>
       <p className="text-xs italic text-neutral-400">“For unto you is born this day… a Saviour, which is Christ the Lord.” — Luke 2:11</p>
     </div>
   );
@@ -50,8 +51,8 @@ export function ChristmasGreeting() {
  */
 export function ChristmasTree({ className = '' }: { className?: string }) {
   const ornaments: [number, number, string][] = [
-    [52, 58, '#e7c873'], [70, 66, '#c0392b'], [44, 92, '#f4f1ea'], [66, 98, '#e7c873'], [84, 88, '#c0392b'],
-    [34, 128, '#c0392b'], [54, 132, '#e7c873'], [76, 126, '#f4f1ea'], [94, 134, '#e7c873'],
+    [52, 58, '#e7c873'], [70, 66, '#d1213b'], [44, 92, '#4f7dff'], [66, 98, '#e7c873'], [84, 88, '#d1213b'],
+    [34, 128, '#4f7dff'], [54, 132, '#e7c873'], [76, 126, '#d1213b'], [94, 134, '#4f7dff'],
   ];
   return (
     <svg viewBox="0 0 120 170" className={`xmas-tree ${className}`} aria-hidden>
@@ -101,12 +102,12 @@ function SleighSvg() {
       <path d="M130 44 L178 44 Q188 44 190 36" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       <path d="M142 38 L140 44 M168 38 L170 44" stroke="currentColor" strokeWidth="1.3" />
       {/* Santa */}
-      <path d="M146 22 Q146 10 156 10 Q166 10 166 22 Z" fill="#b8322a" />
+      <path d="M146 22 Q146 10 156 10 Q166 10 166 22 Z" fill="#c8102e" />
       <circle cx="156" cy="7" r="4.2" fill="#f4e2c6" />
-      <path d="M151.5 5.5 Q156 -3 162 1 L164 4 Q158 3 160.5 5.5 Z" fill="#b8322a" />
+      <path d="M151.5 5.5 Q156 -3 162 1 L164 4 Q158 3 160.5 5.5 Z" fill="#c8102e" />
       <circle cx="164.5" cy="4.5" r="1.6" fill="#f4f1ea" />
       <path d="M151.8 7.5 Q156 15 160.2 7.5 Z" fill="#f4f1ea" />
-      <path d="M150 13 L145 8" stroke="#b8322a" strokeWidth="2.4" strokeLinecap="round" className="xmas-wave" />
+      <path d="M150 13 L145 8" stroke="#c8102e" strokeWidth="2.4" strokeLinecap="round" className="xmas-wave" />
       {/* gift sack */}
       <circle cx="172" cy="16" r="5.5" fill="#8a6a2a" />
       </g>
@@ -124,6 +125,17 @@ export function SantaSleigh() {
           <span key={i} className="xmas-spark" style={{ left: `${-8 - i * 14}px`, top: `${18 + (i % 2) * 8 + Math.sin(i) * 4}px`, animationDelay: `${i * 0.12}s` }} />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** Royal Christmas glow behind the top section: royal blue, crimson and gold light that slowly drifts. */
+export function ChristmasAurora() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      <div className="xmas-aurora xmas-aurora--blue" />
+      <div className="xmas-aurora xmas-aurora--red" />
+      <div className="xmas-aurora xmas-aurora--gold" />
     </div>
   );
 }

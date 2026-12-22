@@ -1,3 +1,4 @@
+import { isChristmasSeason } from './Christmas';
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { Bell, ArrowRight } from 'lucide-react';
@@ -140,7 +141,7 @@ export function HeroLaunches({ launches }: { launches: PublicLaunch[] }) {
         const at = new Date(l.launch_at); const live = at.getTime() > now;
         const href = l.link_url || whatsappLink(live ? `Hi VANGELUX! Please notify me when "${l.title}" launches.` : `Hi VANGELUX! I'm interested in "${l.title}".`);
         return (
-          <div key={l.id} className="intro-rise flex flex-col items-center gap-4 rounded-xl border border-gold/30 bg-black/40 p-4 backdrop-blur sm:flex-row sm:items-center sm:text-left" style={delay(1800)}>
+          <div key={l.id} className={`intro-rise flex flex-col items-center gap-4 rounded-xl p-4 backdrop-blur sm:flex-row sm:items-center sm:text-left ${isChristmasSeason() ? 'xmas-frame' : 'border border-gold/30 bg-black/40'}`} style={delay(1800)}>
             {l.image_path && <img src={mediaUrl(l.image_path)} alt={l.title} className="h-20 w-28 shrink-0 rounded-md object-cover ring-1 ring-gold/30" />}
             <div className="min-w-0 flex-1 text-center sm:text-left">
               <p className="font-display text-[10px] tracking-[0.4em] text-gold">{live ? 'COMING SOON' : 'JUST LAUNCHED'}</p>

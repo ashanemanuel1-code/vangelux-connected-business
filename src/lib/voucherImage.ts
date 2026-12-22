@@ -41,8 +41,12 @@ export async function drawVoucher(v: VoucherArt, contact: { whatsapp: string }):
   if (v.theme === 'christmas') {
     for (let i = 0; i < 90; i++) { const x = (Math.sin(i * 91.7) * 0.5 + 0.5) * W * 0.66, y = (Math.cos(i * 37.3) * 0.5 + 0.5) * H, r = 1 + ((i * 13) % 4) * 0.7;
       g.fillStyle = `rgba(255,255,255,${0.08 + ((i * 7) % 10) / 60})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
-    g.fillStyle = t.accent!; g.fillRect(1130, 0, 34, H);
-    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(1130, 0, 6, H);
+    // crimson ribbon edged in gold, with a royal-blue stripe beside it
+    g.fillStyle = '#c8102e'; g.fillRect(1124, 0, 40, H);
+    g.fillStyle = '#e7c873'; g.fillRect(1120, 0, 4, H); g.fillRect(1164, 0, 4, H);
+    g.fillStyle = '#2547c9'; g.fillRect(1176, 0, 12, H);
+    const blue = g.createRadialGradient(W * 0.05, H, 0, W * 0.05, H, 700); blue.addColorStop(0, 'rgba(37,71,201,0.28)'); blue.addColorStop(1, 'rgba(37,71,201,0)');
+    g.fillStyle = blue; g.fillRect(0, 0, W, H);
   }
   // frame
   g.strokeStyle = t.gold; g.globalAlpha = 0.55; g.lineWidth = 2; g.strokeRect(40, 40, W - 80, H - 80); g.globalAlpha = 1;

@@ -14,7 +14,7 @@ export const CARD_MESSAGES = [
   'Merry Christmas! Jesus is the reason for the season.',
   'Thank you for being a blessing this year. Merry Christmas!',
 ];
-export type CardDesign = 'star' | 'ivory' | 'midnight';
+export type CardDesign = 'star' | 'royal' | 'ivory' | 'midnight';
 export type CardInput = { to: string; from: string; message: string; verse: string; design: CardDesign; format: 'post' | 'story' };
 
 const loadImg = (src: string) => new Promise<HTMLImageElement | null>((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -53,6 +53,34 @@ export async function drawCard(o: CardInput): Promise<HTMLCanvasElement> {
     g.fillStyle = '#e7c873'; star(g, W / 2, artH * 0.5, 110); g.fill();
     g.fillStyle = '#fff6dc'; star(g, W / 2, artH * 0.5, 40); g.fill();
     for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,255,${0.15 + rnd(i, 3) * 0.45})`; g.beginPath(); g.arc(rnd(i, 1) * W, rnd(i, 2) * H, 1 + rnd(i, 4) * 3, 0, Math.PI * 2); g.fill(); }
+  } else if (o.design === 'royal') {
+    // royal blue velvet, crimson ribbon, gold star and baubles
+    const bg = g.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#0a1a4f'); bg.addColorStop(0.55, '#14307f'); bg.addColorStop(1, '#081236');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    glow(g, W * 0.5, artH * 0.42, 620, 'rgba(91,140,255,A)', 0.35);
+    glow(g, W * 0.15, H * 0.9, 500, 'rgba(200,16,46,A)', 0.25);
+    for (let i = 0; i < 120; i++) { g.fillStyle = `rgba(230,236,255,${0.12 + rnd(i, 9) * 0.4})`; g.beginPath(); g.arc(rnd(i, 10) * W, rnd(i, 11) * H, 0.8 + rnd(i, 12) * 2.4, 0, Math.PI * 2); g.fill(); }
+    // crimson ribbon with a gold edge, across the top corner
+    g.save(); g.translate(W, 0); g.rotate(Math.PI / 4);
+    g.fillStyle = '#c8102e'; g.fillRect(-60, 150, 520, 70); g.fillStyle = '#e7c873'; g.fillRect(-60, 146, 520, 4); g.fillRect(-60, 220, 520, 4);
+    g.restore();
+    // hanging baubles
+    const baubles: [number, number, number, string][] = [[W * 0.24, 0.36, 44, '#c8102e'], [W * 0.5, 0.2, 64, '#e7c873'], [W * 0.74, 0.4, 40, '#c8102e']];
+    for (const [bx, f, r, col] of baubles) {
+      const by = artH * f + r * 1.6;
+      g.strokeStyle = 'rgba(231,200,115,0.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(bx, 40); g.lineTo(bx, by - r - 8); g.stroke();
+      g.fillStyle = '#c9a24a'; g.fillRect(bx - r * 0.25, by - r - 10, r * 0.5, 12);
+      const bg2 = g.createRadialGradient(bx - r * 0.35, by - r * 0.35, r * 0.1, bx, by, r); bg2.addColorStop(0, '#fff'); bg2.addColorStop(0.25, col); bg2.addColorStop(1, col === '#e7c873' ? '#8a6a2a' : '#6e0a1a');
+      g.fillStyle = bg2; g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 2; g.beginPath(); g.ellipse(bx, by, r, r * 0.3, 0, 0, Math.PI * 2); g.stroke();
+    }
+    const sy = artH * 0.8;
+    glow(g, W / 2, sy, 260, 'rgba(255,240,200,A)', 0.45);
+    g.save(); g.translate(W / 2, sy); g.strokeStyle = 'rgba(231,200,115,0.28)'; g.lineWidth = 2;
+    for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2, r2 = i % 2 ? 150 : 210; g.beginPath(); g.moveTo(Math.cos(a) * 70, Math.sin(a) * 70); g.lineTo(Math.cos(a) * r2, Math.sin(a) * r2); g.stroke(); }
+    g.restore();
+    g.fillStyle = '#e7c873'; star(g, W / 2, sy, 70); g.fill();
+    g.fillStyle = '#fff6dc'; star(g, W / 2, sy, 26); g.fill();
   } else if (o.design === 'midnight') {
     const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#060b1d'); sky.addColorStop(0.6, '#0e1730'); sky.addColorStop(1, '#0b0b0b');
     g.fillStyle = sky; g.fillRect(0, 0, W, H);

@@ -15,6 +15,7 @@ import { drawCard, CARD_MESSAGES, CARD_VERSES, type CardDesign, type CardInput }
 
 const DESIGNS: { k: CardDesign; label: string; sw: string }[] = [
   { k: 'star', label: 'Golden star', sw: 'radial-gradient(circle at 50% 35%, #e7c873 0 12%, #0b0b0b 45%)' },
+  { k: 'royal', label: 'Royal blue', sw: 'linear-gradient(135deg, #14307f 55%, #c8102e 55% 70%, #14307f 70%)' },
   { k: 'midnight', label: 'Silent night', sw: 'linear-gradient(#0e1730, #05070f)' },
   { k: 'ivory', label: 'Ivory tree', sw: 'linear-gradient(#f4f1ea, #e9e2d2)' },
 ];

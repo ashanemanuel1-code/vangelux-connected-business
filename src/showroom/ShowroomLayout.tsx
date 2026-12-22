@@ -46,6 +46,7 @@ export default function ShowroomLayout() {
             </button>
           </div>
           {open && <div className="relative mx-auto max-w-7xl"><SiteMenu onClose={() => setOpen(false)} /></div>}
+          {isChristmasSeason() && <div className="xmas-ribbon absolute inset-x-0 top-0 h-[3px]" aria-hidden />}
           <div className="absolute inset-x-0 bottom-0 h-px origin-left bg-gradient-to-r from-gold-dark via-gold to-gold-light transition-transform duration-150" style={{ transform: `scaleX(${progress})`, opacity: scrolled ? 1 : 0 }} aria-hidden />
         </header>
 
